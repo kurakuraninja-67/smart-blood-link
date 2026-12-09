@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Blood Link</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#F3F0F6;--panel:#fff;--ink:#1E1623;--mute:#6E6477;--line:#E6E0EC;--red:#B01234;--red2:#FCE9ED;--amber:#E8A33D;--ok:#1E7B6C;--ok2:#E2F3EF;--sh:0 1px 2px rgba(30,22,35,.04),0 14px 32px -16px rgba(60,10,30,.22)}
+@media(prefers-color-scheme:dark){:root{--bg:#120C16;--panel:#1D1623;--ink:#F3EEF6;--mute:#A99FB3;--line:#32293A;--red:#E5456A;--red2:#3A1C27;--amber:#F0B25A;--ok:#4FC3AE;--ok2:#17332E;--sh:none}}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3,.brand,.num{font-family:'Bricolage Grotesque',Figtree,sans-serif;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.hide{display:none!important}body.guest .app{display:none}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:24px 16px;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;padding:0 8px 18px}
+.side a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--mute);text-decoration:none;font-weight:500}
+.side a:hover{background:var(--bg);color:var(--ink)}.side a.cur{background:var(--red2);color:var(--red)}
+.me{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--red),#7A0B24);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.me small{color:var(--mute);display:block;line-height:1.2}.me b{display:block;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+main{padding:26px 32px 60px;min-width:0;max-width:1240px}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;background:var(--red);color:#fff;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.98)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 12px;border-radius:999px;font-size:13px}.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--sh)}
+.banner{position:relative;overflow:hidden;border-radius:28px;padding:34px 38px;color:#fff;margin-bottom:20px;background:radial-gradient(circle at 85% 20%,#E5456A 0,transparent 45%),linear-gradient(120deg,#3D0716,#8E0F2B 60%,#B01234)}
+.banner small{opacity:.8}.banner h1{font-size:clamp(30px,4vw,48px);line-height:1.05;margin:4px 0 8px}.banner p{max-width:46ch;opacity:.9}
+.banner .btn{background:#fff;color:#8E0F2B;margin-top:18px}.banner .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);margin-left:8px}
+.banner svg{position:absolute;right:46px;top:50%;transform:translateY(-50%);width:190px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.35))}
+.banner i{position:absolute;right:20px;top:50%;width:250px;height:250px;margin-top:-125px;border-radius:50%;border:1px solid rgba(255,255,255,.25);animation:ring 3s ease-out infinite}
+@keyframes ring{from{transform:scale(.7);opacity:.9}to{transform:scale(1.25);opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;gap:14px;align-items:center;box-shadow:var(--sh)}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--red2);color:var(--red);flex:none}
+.stat:nth-child(2) .ico{background:#FFF1D9;color:#8A5A00}.stat:nth-child(3) .ico{background:var(--ok2);color:var(--ok)}.stat:nth-child(4) .ico{background:var(--bg);color:var(--ink)}
+.num{font-size:30px;font-weight:700;line-height:1}.stat small{color:var(--mute);font-size:13px}
+.hero{display:grid;grid-template-columns:1.8fr 1fr;gap:20px;margin-bottom:20px}
+.mapc{background:#190E1E;border-color:#2D1C34;color:#F3EEF6;padding:22px}.mapc h2{color:#fff}.mapc .sub{color:#A99FB3}
+svg.net{width:100%;height:auto;display:block;border-radius:16px;background:radial-gradient(circle at 1px 1px,#3A2842 1px,transparent 0) 0 0/14px 14px,#190E1E}
+.edge{stroke:#6B5878;stroke-width:.4}.edge.on{stroke:#FF4D73;stroke-width:1;stroke-dasharray:2.4 1.6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-4}}@media(prefers-reduced-motion:reduce){.edge.on,.banner i{animation:none}}
+.nd text{font-size:2.5px;fill:#E7DDEE;font-weight:600}
+.legend{display:flex;gap:16px;font-size:13px;color:#A99FB3;margin-top:12px}.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;background:#FF4D73;border-radius:2px}.legend i.c{background:#F3EEF6;border-radius:50%}
+.lbl{font-size:13px;font-weight:600;display:block;margin:14px 0 6px;color:var(--mute)}
+input[type=number],input[type=email],input[type=password],input[type=text],select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;font-family:'Bricolage Grotesque',sans-serif;font-size:17px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.g2{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-bottom:20px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+h2{font-size:19px;margin-bottom:2px}.sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.bag{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.bagbody{position:relative;width:78px;height:128px;border-radius:14px 14px 22px 22px;border:2px solid var(--red);overflow:hidden;background:var(--red2);margin-top:12px;display:grid;place-items:center}
+.bagbody::before{content:"";position:absolute;top:-12px;left:50%;width:14px;height:12px;margin-left:-7px;background:var(--red);border-radius:4px 4px 0 0}
+.fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--red),#7A0B24);transition:height .7s}
+.bag.low .fill{background:linear-gradient(var(--amber),#C77A12)}.bag.low .bagbody{border-color:var(--amber);background:#FFF1D9}
+.bagbody strong{position:relative;font:700 26px 'Bricolage Grotesque';color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.bag b{font:700 20px 'Bricolage Grotesque';margin-top:6px}.bag small{color:var(--mute);font-size:12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.item small{color:var(--mute);display:block}
+.tag{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--red2);color:var(--red);white-space:nowrap}
+.tag.u1{background:#FFF1D9;color:#8A5A00}.tag.u2{background:var(--ok2);color:var(--ok)}
+.empty{color:var(--mute);padding:16px;font-size:14px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.tree ul{list-style:none;padding-left:18px;border-left:1px solid var(--line)}.tree>ul{border:0;padding:0}
+.tree li{margin:5px 0}.tree ul{padding-left:12px;margin-left:10px}
+.trow{display:grid;grid-template-columns:minmax(80px,1fr) 70px auto 40px;align-items:center;gap:10px;padding:8px 12px;background:var(--bg);border-radius:12px}
+.trow.d0{background:var(--red2)}.trow.d0 .rg{font-weight:700}
+.tt{font:700 18px 'Bricolage Grotesque';color:var(--red);text-align:right}
+.rbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--amber))}
+.rbl{display:flex;gap:4px}.rbl span{font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--mute);white-space:nowrap}
+.rbl span b{color:var(--ink)}.rbl span.lo{border-color:var(--amber)}.rbl span.lo b{color:#B8700A}
+@media(max-width:1000px){.trow{grid-template-columns:1fr 40px}.trow .rbar{grid-column:1/3;grid-row:2}.trow .rbl{grid-column:1/3;grid-row:3;flex-wrap:wrap}}
+#auth{position:fixed;inset:0;background:var(--bg);display:grid;grid-template-columns:1.1fr 1fr;z-index:5;overflow:auto}
+.aside{position:relative;overflow:hidden;color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 80% 15%,#E5456A 0,transparent 40%),linear-gradient(155deg,#3D0716,#8E0F2B 55%,#B01234)}
+.aside h1{font-size:clamp(32px,4vw,52px);line-height:1.04;max-width:14ch;position:relative}.aside p{opacity:.85;max-width:38ch;position:relative;margin-top:14px}
+.aside svg.bg{position:absolute;right:-40px;bottom:-30px;width:90%;opacity:.35}.aside .brand{position:relative;padding:0}
+.formside{display:grid;place-items:center;padding:32px}#authForm{width:min(380px,100%)}#authForm h2{font-size:28px}
+.feat{display:flex;gap:10px;position:relative;font-size:13px;flex-wrap:wrap}.feat span{background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;display:none;z-index:9;max-width:90vw}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px 16px}.side a{display:none}.brand{padding:0}.me{margin:0 0 0 auto;border:0;padding:0}
+main{padding:18px 16px 50px}.stats{grid-template-columns:1fr 1fr}.hero,.g2,.g3,#auth{grid-template-columns:1fr}.banner svg,.banner i{display:none}.aside{padding:28px;min-height:230px}}
+.av.big{width:78px;height:78px;border-radius:24px;font-size:32px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4)}
+.g2p{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.ps{background:var(--bg);border-radius:16px;padding:14px;text-align:center}.ps b{font:700 28px 'Bricolage Grotesque';display:block;line-height:1.1}.ps small{color:var(--mute);font-size:12px}
+.note{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}.note b{color:var(--red)}
+.me .who{cursor:pointer;display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;text-align:left;padding:0}
+@media(max-width:1000px){.g2p{grid-template-columns:1fr}}
+.av{background-size:cover;background-position:center}.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.view{animation:none}}
+.ph{margin:2px 0 22px}.ph h1{font-size:32px}.ph p{color:var(--mute)}.g2q{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.side a{cursor:pointer}.side{gap:4px}
+@media(max-width:1000px){.side a{display:flex!important;padding:7px 12px;font-size:14px}.side .brand{order:1}.me{order:2}.side a{order:3}.g2q{grid-template-columns:1fr}}
+#v-profile .banner .btn{margin-top:0}.av.huge{width:136px;height:136px;border-radius:50%;font-size:54px;border:4px solid var(--panel)}
+.pf{max-width:560px;margin:0 auto;text-align:center}.pf h1{font-size:32px}.pf>p{color:var(--mute);margin-bottom:10px}
+.pfav{position:relative;width:150px;margin:6px auto 16px;padding:7px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--amber));box-shadow:0 18px 36px -14px rgba(176,18,52,.55)}
+.pen{position:absolute;right:0;bottom:8px;width:44px;height:44px;border-radius:50%;border:3px solid var(--panel);background:var(--amber);display:grid;place-items:center;cursor:pointer;color:#2B1A00}
+.pf .pstats{margin-top:20px}.pf .note{margin-bottom:6px;text-align:left}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px;cursor:pointer;box-shadow:var(--sh)}
+.opt .oi{width:56px;height:56px;border-radius:16px;background:var(--red2);color:var(--red);display:grid;place-items:center;flex:none}
+.opt>span:nth-child(2){flex:1}.opt b{display:block;font:700 18px 'Bricolage Grotesque'}.opt small{color:var(--mute);font-size:14px}
+.opt i{color:var(--mute);transition:transform .2s;display:grid}.opt.open i{transform:rotate(90deg)}
+.opanel{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:6px 20px 20px;margin-top:8px}
+.out{width:100%;margin-top:22px;padding:17px;border-radius:20px;border:0;background:var(--red2);color:var(--red);font-weight:700;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px}
+.sheet{position:fixed;inset:0;background:rgba(20,8,24,.55);display:grid;place-items:center;z-index:8;padding:20px}.sheet .card{width:min(380px,100%)}
+.emg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 16px}.em{font-size:34px;border-radius:16px;border:1px solid var(--line);background:var(--bg);padding:8px 0;cursor:pointer}
+.bt{width:44px;height:44px;border-radius:13px;background:var(--red2);color:var(--red);display:grid;place-items:center;font:700 17px 'Bricolage Grotesque';flex:none}
+.item .bt{margin-right:2px}.banner{margin-bottom:22px}
+body{--b1:#3D0716;--b2:#8E0F2B;--b3:#B01234;--bg1:#E5456A}
+body.role-hospital{--b1:#0B2438;--b2:#14527F;--b3:#1E86C8;--bg1:#5CBBF0}
+body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
+.banner{background:radial-gradient(circle at 85% 20%,var(--bg1) 0,transparent 45%),linear-gradient(120deg,var(--b1),var(--b2) 60%,var(--b3))}
+.rolechip{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+.pw{position:relative}.pw input{padding-right:46px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px;cursor:pointer;color:var(--mute);display:grid}
+.eye .slash{display:none}.eye.on{color:var(--red)}.eye.on .slash{display:block}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--mute);cursor:pointer}.chk input{width:auto;accent-color:var(--red)}
+.g2q.one{grid-template-columns:1fr}.dsec>#dReg{margin-bottom:20px}.side a.hide{display:none!important}
+.stockgrid{display:grid;grid-template-columns:1.3fr 1.4fr .6fr auto;gap:14px;align-items:end}.stockgrid .btn{height:44px}@media(max-width:1000px){.stockgrid{grid-template-columns:1fr}}
+#splash{position:fixed;inset:0;z-index:30;display:grid;place-items:center;color:#fff;text-align:center;cursor:pointer;transition:opacity .5s;background:radial-gradient(circle at 50% 38%,var(--bg1) 0,transparent 55%),linear-gradient(150deg,var(--b1),var(--b2) 60%,var(--b3))}
+#splash.out{opacity:0;pointer-events:none}
+.sp-in{display:grid;justify-items:center;gap:6px;padding:24px;animation:spin .6s ease-out}@keyframes spin{from{opacity:0;transform:translateY(12px)}}
+#splash h2{font-size:clamp(30px,5vw,42px);margin-top:8px}#splash p{opacity:.9}#splash small{opacity:.65;margin-top:10px}
+.pg{width:min(260px,70vw);height:5px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:16px}.pg i{display:block;height:100%;background:#fff;animation:pgr 2.9s linear forwards}
+@keyframes pgr{from{width:0}to{width:100%}}
+.bagsvg{filter:drop-shadow(0 18px 28px rgba(0,0,0,.3))}.bagsvg .fill{animation:fl 2.6s ease-in-out forwards}.bagsvg .wave{animation:wv 1.4s linear infinite}
+@keyframes fl{from{transform:translateY(140px)}to{transform:translateY(0)}}@keyframes wv{to{transform:translateX(-80px)}}
+.drop{animation:dr 1.2s ease-in infinite}.drop.d2{animation-delay:.4s}.drop.d3{animation-delay:.8s}
+@keyframes dr{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(72px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bagsvg .fill,.bagsvg .wave,.drop,.pg i,.sp-in{animation:none}.pg i{width:100%}.drop{display:none}}
+.bagsvg{width:min(340px,84vw);height:auto}
+.nurse{animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.arm-w{animation:wave 1.2s ease-in-out infinite;transform-origin:48px 168px}@keyframes wave{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-16deg)}}
+.eye{animation:blink 3.6s infinite;transform-origin:center;transform-box:fill-box}@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.plus{animation:fl2 2.4s ease-in-out infinite}.plus.p2{animation-delay:1.2s}@keyframes fl2{0%{transform:translateY(8px);opacity:0}50%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.nurse,.arm-w,.eye,.plus{animation:none}}
+</style>
+</head>
+<body class="guest">
+<div id="auth">
+  <div class="aside">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.500-4-8-7-13z" fill="#fff"/></svg>Smart Blood Link</div>
+    <div><h1>Setiap menit berarti untuk pasien.</h1><p>Temukan stok darah terdekat dan hubungi pendonor cadangan lewat satu jaringan.</p></div>
+    <div class="feat"><span>Antrean berprioritas</span><span>Jalur terpendek</span><span>Pendonor siaga</span></div>
+    <svg class="bg" viewBox="0 0 200 140" fill="none" stroke="#fff" stroke-width="1.2"><path d="M20 100L70 40L120 90L180 30M70 40L90 120L120 90M20 100L90 120"/><g fill="#fff"><circle cx="20" cy="100" r="5"/><circle cx="70" cy="40" r="5"/><circle cx="120" cy="90" r="5"/><circle cx="180" cy="30" r="5"/><circle cx="90" cy="120" r="5"/></g></svg>
+  </div>
+  <div class="formside"><form id="authForm">
+    <h2 id="authTitle">Masuk</h2><p class="sub">Gunakan akun Anda untuk membuka dashboard.</p>
+    <div id="regOnly" class="hide"><label class="lbl" for="aName">Nama</label><input id="aName" type="text"><label class="lbl" for="aRole">Daftar sebagai</label>
+      <select id="aRole"><option value="donor">Pendonor</option><option value="hospital">Rumah sakit</option></select></div>
+    <label class="lbl" for="aEmail">Email</label><input id="aEmail" type="email" required>
+    <label class="lbl" for="aPass">Kata sandi</label><div class="pw"><input id="aPass" type="password" required><button type="button" class="eye" aria-label="Tampilkan kata sandi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+    <label class="chk"><input type="checkbox" id="aRem" checked>Ingat saya di perangkat ini</label>
+    <button class="btn" style="width:100%;margin-top:20px" id="authBtn">Masuk</button>
+    <button type="button" class="btn ghost" style="width:100%;margin-top:10px" id="authSwap">Belum punya akun? Daftar</button>
+  </form></div>
+</div>
+
+<div class="app">
+<aside class="side">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.500-4-8-7-13z" fill="var(--red)"/></svg>Blood Link</div>
+  <a class="cur" data-roles="admin hospital donor" data-v="home" href="#home">Ringkasan</a><a data-roles="admin hospital" data-v="peta" href="#peta">Peta dan pencarian</a><a data-roles="admin donor" data-v="donor" href="#donor">Pendonor</a><a data-roles="admin hospital donor" data-v="profile" href="#profil">Profil saya</a>
+  <div class="me"><button class="who" id="meBtn" title="Buka profil"><span class="av" id="av"></span><span style="min-width:0"><b id="who"></b><small id="role"></small></span></button><button class="btn ghost sm" id="logout">Keluar</button></div>
+</aside>
+<main id="top">
+<div id="v-home" class="view"><section class="banner"><i></i>
+  <svg viewBox="0 0 24 24"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF8FA8"/><stop offset="1" stop-color="#E5456A"/></linearGradient></defs><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.500-4-8-7-13z" fill="url(#dg)"/><path d="M8.500 14.500a3.500 3.500 0 003 3.400" stroke="#fff" stroke-opacity=".6" stroke-width="1.200" fill="none" stroke-linecap="round"/></svg>
+  <span class="rolechip" id="rchip"></span><br><small id="date"></small><h1 id="hi">Halo</h1><p id="sentence"></p>
+  </section><section class="stats">
+  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.500-4-8-7-13z"/></svg></span><div><div class="num" id="sStock">0</div><small id="sl1">Kantong tersedia</small></div></div>
+  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><div class="num" id="sQueue">0</div><small id="sl2">Permintaan menunggu</small></div></div>
+  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-3.500 3-6 6-6s6 2.500 6 6M17 11v6M14 14h6"/></svg></span><div><div class="num" id="sDonor">0</div><small id="sl3">Pendonor siaga</small></div></div>
+  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></span><div><div class="num" id="sNode">0</div><small id="sl4">Titik PMI dan RS</small></div></div>
+</section><section class="g2q"><div class="card" id="antrean"><h2 id="qTitle">Antrean permintaan</h2><p class="sub" id="qSub">Kritis dilayani lebih dulu, lalu urutan masuk.</p><div id="queue"></div>
+    <button class="btn hide" id="proc" style="width:100%;margin-top:14px">Proses antrean teratas</button></div>
+  <div class="card" id="histCard"><h2>Riwayat aktivitas</h2><p class="sub">Terbaru di atas. Batalkan satu per satu.</p><div id="hist"></div>
+    <button class="btn ghost" id="undo" style="width:100%;margin-top:14px">Batalkan aktivitas terakhir</button></div>
+  </section>
+<section class="g2" id="stok">
+  <div class="card"><h2>Stok per golongan</h2><p class="sub">Kantong tersedia di seluruh jaringan. Kuning berarti menipis.</p><div class="bars" id="bars"></div></div>
+  <div class="card"><h2>Stok per wilayah</h2><p class="sub" id="tSub">Dihitung dari wilayah terkecil ke provinsi.</p><div class="tree" id="tree"></div></div>
+</section></div>
+<div id="v-peta" class="view hide"><div class="ph"><h1>Peta dan pencarian</h1><p>Cari stok darah terdekat dan lihat jalur terpendeknya.</p></div><section class="hero" id="peta">
+  <div class="card mapc"><h2>Peta jaringan</h2><p class="sub">Angka pada garis adalah jarak dalam km. Tetesan darah mengikuti jalur terpendek.</p>
+    <svg class="net" id="net" viewBox="0 0 100 80" role="img" aria-label="Peta jaringan PMI dan rumah sakit"></svg>
+    <div class="legend"><span><i></i>PMI</span><span><i class="c"></i>Rumah sakit</span></div></div>
+  <div class="card">
+    <h2>Cari sumber darah</h2><p class="sub">Temukan stok terdekat dari lokasi Anda.</p>
+    <label class="lbl" for="rFrom">Lokasi</label><select id="rFrom"></select>
+    <span class="lbl">Golongan darah</span><div class="chips" id="chips"></div><input type="hidden" id="rBlood" value="O">
+    <label class="lbl" for="rUnits">Jumlah kantong</label><input id="rUnits" type="number" min="1" value="2">
+    <button class="btn" style="width:100%;margin-top:16px" id="rGo">Cari jalur terpendek</button>
+    <p class="sub" id="rOut" style="margin:10px 0 0;font-weight:500"></p>
+    <div id="reqBox" class="hide"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><label class="lbl" style="margin-top:0" for="qUrg">Tingkat kebutuhan</label>
+      <select id="qUrg"><option value="0">Kritis</option><option value="1">Mendesak</option><option value="2" selected>Biasa</option></select>
+      <button class="btn ghost" style="width:100%;margin-top:12px" id="qGo">Masukkan ke antrean</button></div>
+  </div>
+</section><section class="card hide" id="stockCard" style="margin-top:20px"><h2>Tambah stok darah</h2><p class="sub">Catat kantong darah yang baru masuk. Bisa dibatalkan lewat riwayat aktivitas.</p>
+  <div class="stockgrid"><div><label class="lbl" for="sFrom">Lokasi</label><select id="sFrom"></select></div>
+  <div><span class="lbl">Golongan</span><div class="chips" id="sChips"></div><input type="hidden" id="sBlood" value="O"></div>
+  <div><label class="lbl" for="sUnits">Jumlah</label><input id="sUnits" type="number" min="1" value="5"></div>
+  <button class="btn" id="sGo">Tambah</button></div></section></div>
+<div id="v-donor" class="view hide"><div class="ph"><h1>Pendonor siaga</h1><p>Daftar pendonor yang bisa dihubungi saat stok menipis.</p></div><section class="dsec"><div class="card hide" id="dReg"><h2>Daftar sebagai pendonor</h2><p class="sub" id="dStatus"></p>
+  <label class="lbl" for="dFrom">Lokasi terdekat</label><select id="dFrom"></select>
+  <span class="lbl">Golongan darah</span><div class="chips" id="dChips"></div><input type="hidden" id="dBlood" value="O">
+  <button class="btn" style="width:100%;margin-top:16px" id="dGo">Daftarkan saya</button></div><div class="card" id="donor"><h2>Pendonor siaga</h2><p class="sub">Daftar yang bisa bertambah dan berkurang.</p><div id="donors"></div></div>
+</section></div>
+<div id="v-profile" class="hide"><div class="pf">
+  <div class="pfav"><span class="av huge" id="pAv"></span><button class="pen" id="penBtn" aria-label="Ganti foto profil"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.250V21h3.750L17.810 9.940l-3.750-3.750L3 17.250zM20.710 7.040a1 1 0 000-1.410l-2.340-2.340a1 1 0 00-1.410 0l-1.830 1.830 3.750 3.750 1.830-1.830z"/></svg></button></div>
+  <h1 id="pName"></h1><p id="pMail"></p><span class="tag" id="pRole"></span>
+  <div class="pstats" id="pStats"></div><div class="note" id="pNote"></div>
+  <button class="opt" data-open="oName"><span class="oi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></span><span><b>Edit Profil</b><small>Perbarui informasi profil kamu</small></span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></i></button>
+  <div class="opanel hide" id="oName"><label class="lbl" for="eName">Nama</label><input id="eName" type="text"><label class="lbl" for="eMail">Email</label><input id="eMail" type="text" disabled>
+    <button class="btn" style="width:100%;margin-top:16px" id="eSave">Simpan perubahan</button></div>
+  <button class="opt" data-open="oPass"><span class="oi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span><span><b>Ubah Kata Sandi</b><small>Perbarui kata sandi akun kamu</small></span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></i></button>
+  <div class="opanel hide" id="oPass"><label class="lbl" for="ePass">Kata sandi baru</label><div class="pw"><input id="ePass" type="password" placeholder="Minimal 6 karakter"><button type="button" class="eye" aria-label="Tampilkan kata sandi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+    <button class="btn" style="width:100%;margin-top:16px" id="pSave">Simpan kata sandi</button></div>
+  <button class="out" id="logout2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/></svg>Keluar</button>
+</div>
+<div id="avSheet" class="sheet hide"><div class="card"><h2>Foto profil</h2><p class="sub">Unggah foto atau pilih avatar.</p>
+  <div class="emg" id="emg"></div>
+  <button class="btn" style="width:100%" id="phBtn">Unggah foto dari perangkat</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" id="phDel">Hapus foto</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" id="sheetX">Tutup</button><input type="file" id="phFile" accept="image/*" class="hide"></div></div>
+</div>
+</main>
+</div>
+<div id="splash" class="hide" role="status" aria-live="polite"><div class="sp-in">
+  <svg class="bagsvg" viewBox="0 0 330 220" aria-hidden="true">
+    <defs><clipPath id="bagclip"><rect x="35" y="48" width="90" height="130" rx="22"/></clipPath>
+    <linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FF7D98"/><stop offset="1" stop-color="#C21640"/></linearGradient></defs>
+    <circle cx="105" cy="128" r="88" fill="rgba(255,255,255,.12)"/>
+    <g transform="translate(150,0)">
+      <path d="M80 48V20M68 20h24" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <g clip-path="url(#bagclip)"><g class="fill"><rect x="20" y="44" width="130" height="170" fill="url(#bf)"/>
+        <path class="wave" d="M-40 44q20-10 40 0t40 0t40 0t40 0t40 0t40 0t40 0V70H-40z" fill="url(#bf)"/></g></g>
+      <rect x="35" y="48" width="90" height="130" rx="22" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="4"/>
+      <path d="M80 100v34M63 117h34" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".92"/>
+      <g fill="#FFC2D0"><path class="drop" d="M80 4c-5 7-8 11-8 15a8 8 0 0016 0c0-4-3-8-8-15z"/><path class="drop d2" d="M80 4c-5 7-8 11-8 15a8 8 0 0016 0c0-4-3-8-8-15z"/><path class="drop d3" d="M80 4c-5 7-8 11-8 15a8 8 0 0016 0c0-4-3-8-8-15z"/></g>
+    </g>
+    <g transform="translate(2,-6) scale(.97)"><g class="nurse">
+      <path d="M26 240C26 180 50 152 80 152s54 28 54 88z" fill="#fff"/><path d="M63 152l17 30 17-30z" fill="var(--b3)"/>
+      <path d="M62 154Q56 190 80 194Q104 190 98 154" stroke="#2B2B3A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="80" cy="194" r="5" fill="#9AA3B2"/>
+      <path d="M112 168L176 152" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="178" cy="151" r="8.500" fill="#F6C9A5"/>
+      <g class="arm-w"><path d="M48 168L20 138" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="16" cy="133" r="8.500" fill="#F6C9A5"/></g>
+      <rect x="72" y="136" width="16" height="18" rx="6" fill="#F6C9A5"/>
+      <ellipse cx="80" cy="106" rx="31" ry="30" fill="#3B2A2F"/><circle cx="80" cy="116" r="28" fill="#F6C9A5"/>
+      <path d="M49 102Q80 60 111 102L106 106Q80 92 54 106z" fill="#fff"/><path d="M77 84h6v14h-6zM73 88h14v6H73z" fill="#E5456A"/>
+      <circle class="eye" cx="70" cy="118" r="2.700" fill="#2B1A22"/><circle class="eye" cx="90" cy="118" r="2.700" fill="#2B1A22"/>
+      <path d="M71 127Q80 135 89 127" stroke="#B24A5A" stroke-width="2.500" fill="none" stroke-linecap="round"/>
+      <circle cx="62" cy="127" r="4.500" fill="#FF9DB0" opacity=".6"/><circle cx="98" cy="127" r="4.500" fill="#FF9DB0" opacity=".6"/>
+    </g></g>
+    <g fill="#fff" opacity=".9"><path class="plus p1" d="M150 40h4v10h-4zM147 43h10v4h-10z"/><path class="plus p2" d="M12 70h4v10h-4zM9 73h10v4H9z"/></g>
+  </svg>
+  <h2 id="spName">Halo</h2><p id="spSub"></p><div class="pg"><i></i></div><small>Ketuk untuk melewati</small>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+// ================= KONFIGURASI SUPABASE =================
+const SUPABASE_URL = 'https://fyahrgceiqfixraihxzu.supabase.co/rest/v1/';
+const SUPABASE_KEY = 'sb_publishable_iZ9umCviyz2yZC1SjhEhdA_6bBzGKg_';
+const USER_TABLE = 'users'; // Ubah jika nama tabel user awal Anda bukan 'users'
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ========================================================
+
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+let U=JSON.parse(localStorage.getItem('u')||sessionStorage.getItem('u')||'null'),NET,reg=false,path=[];
+function saveAuth(user,remember){
+  const st=remember===undefined?(localStorage.getItem('u')?localStorage:sessionStorage):remember?localStorage:sessionStorage;
+  localStorage.clear();sessionStorage.clear();U=user;st.setItem('u',JSON.stringify(U));
+}
+const URG=['Kritis','Mendesak','Biasa'],BL=['A','B','AB','O'];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3800)};
+const act=async f=>{try{await f()}catch(e){toast(e.message||'Terjadi kesalahan.')}};
+function logout(){U=null;localStorage.clear();sessionStorage.clear();document.body.classList.add('guest');$('#auth').classList.remove('hide')}
+
+// Algoritma Dijkstra untuk pencarian jalur terpendek langsung di browser
+function findShortestRoute(nodes, edges, fromId, blood, units) {
+  const dist = {}, prev = {}, unvisited = new Set(nodes.map(n => n.id));
+  nodes.forEach(n => dist[n.id] = Infinity);
+  dist[fromId] = 0;
+
+  while (unvisited.size) {
+    let curr = null;
+    for (const id of unvisited) if (curr === null || dist[id] < dist[curr]) curr = id;
+    if (curr === null || dist[curr] === Infinity) break;
+    unvisited.delete(curr);
+
+    for (const e of edges) {
+      let neighbor = null;
+      if (e.a === curr) neighbor = e.b;
+      else if (e.b === curr) neighbor = e.a;
+      if (neighbor && unvisited.has(neighbor)) {
+        const alt = dist[curr] + Number(e.km);
+        if (alt < dist[neighbor]) { dist[neighbor] = alt; prev[neighbor] = curr; }
+      }
+    }
+  }
+
+  let bestNode = null, bestDist = Infinity;
+  for (const n of nodes) {
+    if ((n.stock?.[blood] || 0) >= units && dist[n.id] < bestDist) {
+      bestDist = dist[n.id]; bestNode = n;
+    }
+  }
+  if (!bestNode) throw new Error(`Stok darah ${blood} (${units} kantong) tidak mencukupi di titik mana pun.`);
+  const routePath = [];
+  let step = bestNode.id;
+  while (step !== undefined) { routePath.unshift(step); step = prev[step]; }
+  return { source: bestNode.id, km: Math.round(bestDist * 10) / 10, path: routePath };
+}
+
+// Membangun pohon hierarki wilayah dari string region (misal: "Jawa Timur > Kota Surabaya")
+function buildRegionTree(nodes) {
+  const root = { name: 'Indonesia', total: 0, byBlood: {A:0,B:0,AB:0,O:0}, children: [], depth: 1 };
+  let maxDepth = 1;
+  for (const n of nodes) {
+    const parts = (n.region || 'Umum').split('>').map(s => s.trim());
+    maxDepth = Math.max(maxDepth, parts.length + 1);
+    let curr = root;
+    const nodeTotal = BL.reduce((s, b) => s + (n.stock?.[b] || 0), 0);
+    root.total += nodeTotal;
+    BL.forEach(b => root.byBlood[b] += (n.stock?.[b] || 0));
+
+    for (const part of parts) {
+      let child = curr.children.find(c => c.name === part);
+      if (!child) {
+        child = { name: part, total: 0, byBlood: {A:0,B:0,AB:0,O:0}, children: [] };
+        curr.children.push(child);
+      }
+      child.total += nodeTotal;
+      BL.forEach(b => child.byBlood[b] += (n.stock?.[b] || 0));
+      curr = child;
+    }
+  }
+  root.depth = maxDepth;
+  return root;
+}
+
+// Koneksi API ke Supabase
+const api = async (p, o = {}) => {
+  const m = o.m || 'GET', b = o.b || {};
+
+  if (p === 'login') {
+    const { data, error } = await sb.from(USER_TABLE).select('*').eq('email', b.email).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data || (data.password && data.password !== b.password)) throw new Error('Email atau kata sandi salah.');
+    return { user: data };
+  }
+  if (p === 'register') {
+    const { data: exist } = await sb.from(USER_TABLE).select('id').eq('email', b.email).maybeSingle();
+    if (exist) throw new Error('Email sudah terdaftar.');
+    const { data, error } = await sb.from(USER_TABLE).insert({ name: b.name, email: b.email, password: b.password, role: b.role }).select().single();
+    if (error) throw new Error(error.message);
+    return { user: data };
+  }
+  if (p === 'network') {
+    const [nRes, eRes] = await Promise.all([sb.from('nodes').select('*').order('id'), sb.from('edges').select('*')]);
+    if (nRes.error) throw new Error(nRes.error.message);
+    return { nodes: nRes.data || [], edges: eRes.data || [] };
+  }
+  if (p === 'queue') {
+    let q = sb.from('requests').select('*, nodes(name), users:user_id(name)').eq('status', 'pending').order('urgency', { ascending: true }).order('id', { ascending: true });
+    if (U.role === 'hospital') q = q.eq('user_id', U.id);
+    const { data, error } = await q;
+    if (error) throw new Error(error.message);
+    let list = (data || []).map(r => ({ ...r, node_name: r.nodes?.name || '-', user_name: r.users?.name || '-' }));
+    if (U.role === 'donor') {
+      const { data: myD } = await sb.from('donors').select('blood').eq('user_id', U.id).maybeSingle();
+      list = myD ? list.filter(r => r.blood === myD.blood) : [];
+    }
+    return list;
+  }
+  if (p === 'history') {
+    const { data } = await sb.from('history').select('*').order('id', { ascending: false }).limit(15);
+    return data || [];
+  }
+  if (p === 'donors') {
+    if (m === 'GET') {
+      const { data } = await sb.from('donors').select('*, nodes(name), users:user_id(name)').order('id', { ascending: false });
+      return (data || []).map(d => ({ ...d, node_name: d.nodes?.name || '-', name: d.users?.name || 'Pendonor' }));
+    }
+    if (m === 'POST') {
+      const { error } = await sb.from('donors').upsert({ user_id: U.id, node_id: b.node_id, blood: b.blood }, { onConflict: 'user_id' });
+      if (error) throw new Error(error.message);
+      await sb.from('history').insert({ label: `${U.name} mendaftar sebagai pendonor (${b.blood})` });
+      return { ok: true };
+    }
+  }
+  if (p.startsWith('donors/') && m === 'DELETE') {
+    const id = Number(p.split('/')[1]);
+    await sb.from('donors').delete().eq('id', id);
+    await sb.from('history').insert({ label: `Data pendonor #${id} dihapus` });
+    return { ok: true };
+  }
+  if (p === 'regions') {
+    const { data } = await sb.from('nodes').select('*');
+    return buildRegionTree(data || []);
+  }
+  if (p === 'me') {
+    if (m === 'GET') {
+      const [uRes, dRes, reqAll, reqDone, histRes] = await Promise.all([
+        sb.from(USER_TABLE).select('*').eq('id', U.id).single(),
+        sb.from('donors').select('*, nodes(name)').eq('user_id', U.id).maybeSingle(),
+        sb.from('requests').select('id', { count: 'exact' }).eq('user_id', U.id),
+        sb.from('requests').select('id', { count: 'exact' }).eq('user_id', U.id).eq('status', 'fulfilled'),
+        sb.from('history').select('id', { count: 'exact' })
+      ]);
+      const d = dRes.data ? { ...dRes.data, node_name: dRes.data.nodes?.name || '-' } : null;
+      return { ...uRes.data, donor: d, requests: reqAll.count || 0, fulfilled: reqDone.count || 0, history: histRes.count || 0 };
+    }
+    if (m === 'PUT') {
+      const upd = { name: b.name };
+      if (b.password) upd.password = b.password;
+      const { data, error } = await sb.from(USER_TABLE).update(upd).eq('id', U.id).select().single();
+      if (error) throw new Error(error.message);
+      return { user: data };
+    }
+  }
+  if (p === 'me/photo' && m === 'PUT') {
+    await sb.from(USER_TABLE).update({ photo: b.photo }).eq('id', U.id);
+    return { ok: true };
+  }
+  if (p.startsWith('route?')) {
+    const qs = new URLSearchParams(p.split('?')[1]);
+    const net = await api('network');
+    return findShortestRoute(net.nodes, net.edges, Number(qs.get('from')), qs.get('blood'), Number(qs.get('units')));
+  }
+  if (p === 'requests' && m === 'POST') {
+    const { error } = await sb.from('requests').insert({ user_id: U.id, node_id: b.node_id, blood: b.blood, units: b.units, urgency: b.urgency });
+    if (error) throw new Error(error.message);
+    await sb.from('history').insert({ label: `Permintaan ${b.units} kantong ${b.blood} (${URG[b.urgency]}) diajukan` });
+    return { ok: true };
+  }
+  if (p === 'stock' && m === 'POST') {
+    const { data: node } = await sb.from('nodes').select('*').eq('id', b.node_id).single();
+    const st = { ...node.stock, [b.blood]: (node.stock?.[b.blood] || 0) + b.units };
+    await sb.from('nodes').update({ stock: st }).eq('id', b.node_id);
+    await sb.from('history').insert({ label: `Tambah ${b.units} kantong ${b.blood} di ${node.name}` });
+    return { ok: true };
+  }
+  if (p === 'queue/process' && m === 'POST') {
+    const { data: qList } = await sb.from('requests').select('*, nodes(name)').eq('status', 'pending').order('urgency').order('id').limit(1);
+    if (!qList || !qList.length) throw new Error('Tidak ada antrean yang menunggu.');
+    const req = qList[0];
+    const net = await api('network');
+    const route = findShortestRoute(net.nodes, net.edges, req.node_id, req.blood, req.units);
+    const srcNode = net.nodes.find(n => n.id === route.source);
+    const newStock = { ...srcNode.stock, [req.blood]: srcNode.stock[req.blood] - req.units };
+    await sb.from('nodes').update({ stock: newStock }).eq('id', srcNode.id);
+    await sb.from('requests').update({ status: 'fulfilled' }).eq('id', req.id);
+    await sb.from('history').insert({ label: `Permintaan #${req.id} (${req.units} ${req.blood}) dikirim dari ${srcNode.name}` });
+    return { message: `Terkirim dari ${srcNode.name} (${route.km} km).`, path: route.path, donors: [] };
+  }
+  if (p === 'undo' && m === 'POST') {
+    const { data: last } = await sb.from('history').select('*').order('id', { ascending: false }).limit(1);
+    if (!last || !last.length) throw new Error('Tidak ada aktivitas untuk dibatalkan.');
+    await sb.from('history').delete().eq('id', last[0].id);
+    return { message: `Riwayat "${last[0].label}" dihapus.` };
+  }
+};
+
+$('#authSwap').onclick=()=>{reg=!reg;$('#regOnly').classList.toggle('hide',!reg);$('#authTitle').textContent=reg?'Buat akun':'Masuk';$('#authBtn').textContent=reg?'Daftar':'Masuk';
+  $('#authSwap').textContent=reg?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'};
+$('#authForm').onsubmit=e=>{e.preventDefault();act(async()=>{
+  const d=await api(reg?'register':'login',{m:'POST',b:{name:$('#aName').value,email:$('#aEmail').value,password:$('#aPass').value,role:$('#aRole').value,remember:$('#aRem').checked}});
+  saveAuth(d.user,$('#aRem').checked);start();showSplash()})};
+$('#logout').onclick=logout;
+function chips(c,hid){$(c).innerHTML=BL.map(b=>`<button type="button" class="chip ${b==='O'?'on':''}" data-b="${b}">${b}</button>`).join('');$(c).onclick=e=>{const b=e.target.dataset?.b;if(!b)return;$(hid).value=b;$(c).querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.b===b))}}
+chips('#chips','#rBlood');chips('#sChips','#sBlood');chips('#dChips','#dBlood');
+document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Sembunyikan kata sandi':'Tampilkan kata sandi')});
+
+function drawNet(){
+  const n=Object.fromEntries(NET.nodes.map(x=>[x.id,x]));
+  const on=new Set(path.slice(1).map((v,i)=>[path[i],v].sort().join('-')));
+  const d=path.length>1?'M'+path.map(i=>n[i].x+' '+n[i].y).join(' L'):'';
+  $('#net').innerHTML=`<defs><filter id="gl"><feGaussianBlur stdDeviation="1.1"/></filter></defs>`+NET.edges.map(e=>{const a=on.has([e.a,e.b].sort().join('-'));return `<line class="edge ${a?'on':''}" x1="${n[e.a].x}" y1="${n[e.a].y}" x2="${n[e.b].x}" y2="${n[e.b].y}"/>
+    <text x="${(n[e.a].x+n[e.b].x)/2}" y="${(n[e.a].y+n[e.b].y)/2-1}" font-size="2" fill="#9C8AA5" text-anchor="middle">${e.km}</text>`}).join('')+
+  NET.nodes.map(x=>{const a=path.includes(x.id),c=x.type==='PMI'?'#FF4D73':'#F3EEF6';return `<g class="nd">${a?`<circle cx="${x.x}" cy="${x.y}" r="4.5" fill="${c}" opacity=".5" filter="url(#gl)"><animate attributeName="r" values="3;5.5;3" dur="1.6s" repeatCount="indefinite"/></circle>`:''}
+    ${x.type==='PMI'?`<rect x="${x.x-2.3}" y="${x.y-2.3}" width="4.6" height="4.6" rx="1.2" fill="${c}"/>`:`<circle cx="${x.x}" cy="${x.y}" r="2.3" fill="${c}"/>`}<text x="${x.x}" y="${x.y+5.6}" text-anchor="middle">${esc(x.name)}</text></g>`}).join('')+
+  (d?`<path d="${d}" fill="none"/><path d="M0-2.2C-1.4-.4-2.3.6-2.3 1.7a2.3 2.3 0 004.6 0C2.3.6 1.400-.4 0-2.2z" fill="#FF4D73" stroke="#fff" stroke-width=".4"><animateMotion dur="2.6s" repeatCount="indefinite" path="${d}"/></path>`:'')}
+
+const li=(t,s,r)=>`<div class="item"><div>${t}<small>${s}</small></div>${r}</div>`;
+async function refresh(){
+  const [q,h,d,t,net,me]=await Promise.all([api('queue'),api('history'),api('donors'),api('regions'),api('network'),api('me')]);
+  NET=net;drawNet();
+  const tot=Object.fromEntries(BL.map(b=>[b,net.nodes.reduce((s,n)=>s+(n.stock[b]||0),0)])),all=Object.values(tot).reduce((a,b)=>a+b,0),mx=Math.max(1,...Object.values(tot));
+  const C={admin:[all,'Kantong tersedia',q.length,'Permintaan menunggu',d.length,'Pendonor siaga',net.nodes.length,'Titik PMI dan RS'],
+    hospital:[all,'Kantong tersedia',q.length,'Permintaan saya',me.fulfilled,'Permintaan terpenuhi',net.nodes.length,'Titik PMI dan RS'],
+    donor:[me.donor?me.donor.blood:'-','Golongan darahmu',q.length,'Butuh golonganmu',d.length,'Pendonor siaga',all,'Kantong tersedia']}[U.role];
+  ['sStock','sQueue','sDonor','sNode'].forEach((id,i)=>{$('#'+id).textContent=C[i*2];$('#sl'+(i+1)).textContent=C[i*2+1]});
+  $('#dStatus').textContent=me.donor?`Terdaftar sebagai pendonor golongan ${me.donor.blood} di ${me.donor.node_name}. Kamu bisa mengubahnya di bawah.`:'Kamu belum terdaftar. Pilih golongan dan lokasi, lalu daftar.';
+  $('#bars').innerHTML=BL.map(b=>{const p=Math.round(tot[b]/mx*100);return `<div class="bag ${p<30?'low':''}"><div class="bagbody"><div class="fill" style="height:${Math.max(p,6)}%"></div><strong>${b}</strong></div><b>${tot[b]}</b><small>${p<30?'Menipis':'Aman'}</small></div>`}).join('');
+  $('#queue').innerHTML=q.length?q.map(r=>`<div class="item"><span class="bt">${r.blood}</span><div style="flex:1;min-width:0">${r.units} kantong · #${r.id}<small>${esc(r.node_name)} · ${esc(r.user_name)}</small></div><span class="tag u${r.urgency}">${URG[r.urgency]}</span></div>`).join(''):`<p class="empty">${{admin:'Belum ada permintaan masuk.',hospital:'Belum ada permintaan. Ajukan lewat halaman Peta dan pencarian.',donor:me.donor?'Belum ada permintaan yang cocok dengan golongan darahmu.':'Daftar di halaman Pendonor agar permintaan yang cocok muncul di sini.'}[U.role]}</p>`;
+  $('#hist').innerHTML=h.length?h.map(a=>li(esc(a.label),'','')).join(''):'<p class="empty">Belum ada aktivitas.</p>';
+  $('#undo').disabled=!h.length;
+  $('#donors').innerHTML=d.length?d.map(x=>li(esc(x.name),esc(x.node_name),`<span><span class="tag">${x.blood}</span> ${U.role==='admin'||x.user_id===U.id?`<button class="btn ghost sm" data-del="${x.id}">Hapus</button>`:''}</span>`)).join(''):'<p class="empty">Belum ada pendonor terdaftar.</p>';
+  const rec=(n,d=0)=>`<li><div class="trow d${d}"><span class="rg">${esc(n.name)}</span><span class="rbar"><i style="width:${Math.max(3,Math.round(n.total/Math.max(1,t.total)*100))}%"></i></span><span class="rbl">${BL.map(b=>`<span class="${(n.byBlood[b]||0)<=3?'lo':''}">${b} <b>${n.byBlood[b]||0}</b></span>`).join('')}</span><b class="tt">${n.total}</b></div>${n.children.length?'<ul>'+n.children.map(c=>rec(c,d+1)).join('')+'</ul>':''}</li>`;
+  $('#tree').innerHTML='<ul>'+rec(t)+'</ul>';$('#tSub').textContent=`Pohon ${t.depth} tingkat. Garis kuning pada golongan berarti menipis.`;
+}
+document.addEventListener('click',e=>{const id=e.target.dataset?.del;if(id)act(async()=>{await api('donors/'+id,{m:'DELETE'});refresh()})});
+
+$('#rGo').onclick=()=>act(async()=>{
+  const r=await api(`route?from=${$('#rFrom').value}&blood=${$('#rBlood').value}&units=${$('#rUnits').value}`);
+  path=r.path;drawNet();const s=NET.nodes.find(x=>x.id===r.source).name;$('#rOut').textContent=`Sumber terdekat: ${s}, ${r.km} km.`});
+$('#qGo').onclick=()=>act(async()=>{await api('requests',{m:'POST',b:{blood:$('#rBlood').value,units:+$('#rUnits').value,urgency:+$('#qUrg').value,node_id:+$('#rFrom').value}});toast('Permintaan masuk antrean.');refresh()});
+$('#sGo').onclick=()=>act(async()=>{await api('stock',{m:'POST',b:{node_id:+$('#sFrom').value,blood:$('#sBlood').value,units:+$('#sUnits').value}});toast('Stok berhasil ditambahkan.');refresh()});
+$('#dGo').onclick=()=>act(async()=>{await api('donors',{m:'POST',b:{blood:$('#dBlood').value,node_id:+$('#dFrom').value}});toast('Anda terdaftar sebagai pendonor.');refresh()});
+$('#proc').onclick=()=>act(async()=>{const r=await api('queue/process',{m:'POST'});if(r.path){path=r.path}
+  toast(r.message+(r.donors?.length?' Pendonor: '+r.donors.map(d=>d.name).join(', '):''));refresh()});
+$('#undo').onclick=()=>act(async()=>{const r=await api('undo',{m:'POST'});path=[];toast(r.message);refresh()});
+
+async function start(){
+  $('#auth').classList.add('hide');document.body.classList.remove('guest','role-admin','role-hospital','role-donor');document.body.classList.add('role-'+U.role);view('home');
+  const lbl={admin:'Admin PMI',hospital:'Rumah sakit',donor:'Pendonor'}[U.role];
+  $('#who').textContent=U.name;$('#role').textContent=lbl;$('#hi').textContent=`Halo, ${U.name.split(' ')[0]}`;$('#date').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});act(async()=>{const m=await api('me');paintAv(m.photo,U.name)});$('#rchip').textContent=({admin:'Panel PMI',hospital:'Panel Rumah Sakit',donor:'Panel Pendonor'})[U.role];$('#sentence').textContent={admin:'Proses antrean permintaan, pantau stok, dan kelola pendonor.',hospital:'Ajukan permintaan darah dan pantau statusnya.',donor:'Terima kasih sudah siaga. Pastikan golongan darahmu terdaftar.'}[U.role];$('#av').textContent=U.name[0].toUpperCase();
+  document.querySelectorAll('.side a[data-roles]').forEach(a=>a.classList.toggle('hide',!a.dataset.roles.split(' ').includes(U.role)));
+  $('#reqBox').classList.toggle('hide',U.role!=='hospital');$('#proc').classList.toggle('hide',U.role!=='admin');$('#dReg').classList.toggle('hide',U.role!=='donor');$('#stockCard').classList.toggle('hide',U.role!=='admin');
+  $('#histCard').classList.toggle('hide',U.role==='donor');document.querySelector('.g2q').classList.toggle('one',U.role==='donor');
+  $('#qTitle').textContent={admin:'Antrean permintaan',hospital:'Permintaan saya',donor:'Butuh golonganmu'}[U.role];
+  $('#qSub').textContent={admin:'Kritis dilayani lebih dulu, lalu urutan masuk.',hospital:'Status permintaan yang kamu ajukan.',donor:'Permintaan yang cocok dengan golongan darahmu.'}[U.role];
+  await act(async()=>{NET=await api('network');
+    const opt=a=>a.map(n=>`<option value="${n.id}">${esc(n.name)}</option>`).join('');$('#rFrom').innerHTML=opt(NET.nodes.filter(n=>U.role!=='hospital'||n.type==='RS'));$('#dFrom').innerHTML=opt(NET.nodes);$('#sFrom').innerHTML=opt(NET.nodes);await refresh()});
+}
+
+const VIEWS=['home','peta','donor','profile'];
+function view(v){VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('cur',a.dataset.v===v));window.scrollTo(0,0);if(v==='profile')loadProfile()}
+document.querySelector('.side').addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(a){e.preventDefault();view(a.dataset.v)}});
+document.addEventListener('click',e=>{const g=e.target.dataset?.go;if(g)view(g)});
+$('#meBtn').onclick=()=>view('profile');
+function paintAv(p,name){['#av','#pAv'].forEach(s=>{const e=$(s);e.style.backgroundImage=p?`url(${p})`:'';e.textContent=p?'':name[0].toUpperCase()})}
+async function loadProfile(){await act(async()=>{
+  const m=await api('me'),r={admin:'Admin PMI',hospital:'Rumah sakit',donor:'Pendonor'}[m.role];
+  paintAv(m.photo,m.name);$('#pRole').textContent=r;$('#pName').textContent=m.name;$('#pMail').textContent=m.email;
+  $('#eName').value=m.name;$('#eMail').value=m.email;$('#ePass').value='';
+  $('#pStats').innerHTML=[[m.requests,'Permintaan diajukan'],[m.fulfilled,'Terpenuhi'],[m.history,'Aktivitas di riwayat']].map(([n,t])=>`<div class="ps"><b>${n}</b><small>${t}</small></div>`).join('');
+  $('#pNote').innerHTML=m.role==='donor'?(m.donor?`Terdaftar sebagai pendonor golongan <b>${esc(m.donor.blood)}</b> di <b>${esc(m.donor.node_name)}</b>.`:'Anda belum terdaftar sebagai pendonor. Daftar lewat panel pencarian di Ringkasan.')
+    :m.role==='admin'?'Anda dapat memproses antrean permintaan dan menghapus pendonor.':'Anda dapat mengajukan permintaan darah dari rumah sakit.'})}
+const EM=['🐰','🦊','🐼','🐱','🦁','🐨','🐸','🦉'],BG=['#FFE3A8','#FFD0C2','#D7F0E8','#E4DAF7'];
+$('#emg').innerHTML=EM.map(e=>`<button class="em" data-em="${e}" aria-label="Avatar ${e}">${e}</button>`).join('');
+const sheet=o=>$('#avSheet').classList.toggle('hide',!o);
+async function savePhoto(url){await api('me/photo',{m:'PUT',b:{photo:url}});paintAv(url,U.name);sheet(false);toast(url?'Foto profil diperbarui.':'Foto profil dihapus.')}
+$('#penBtn').onclick=()=>sheet(true);$('#sheetX').onclick=()=>sheet(false);
+$('#phBtn').onclick=()=>$('#phFile').click();$('#phDel').onclick=()=>act(()=>savePhoto(null));
+$('#phFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;act(async()=>{
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('File bukan gambar yang valid.'));i.src=URL.createObjectURL(f)});
+  const c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=256;
+  c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);await savePhoto(c.toDataURL('image/jpeg',.85))})};
+$('#emg').onclick=e=>{const em=e.target.dataset?.em;if(!em)return;act(async()=>{
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=BG[EM.indexOf(em)%4];x.fillRect(0,0,256,256);
+  x.font='140px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(em,128,138);
+  await savePhoto(c.toDataURL('image/jpeg',.9))})};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const p=$('#'+o.dataset.open);p.classList.toggle('hide');o.classList.toggle('open',!p.classList.contains('hide'))}});
+async function saveMe(name,password){const d=await api('me',{m:'PUT',b:{name,password}});saveAuth(d.user);await start();view('profile');toast('Profil diperbarui.')}
+$('#eSave').onclick=()=>act(()=>saveMe($('#eName').value,''));
+$('#pSave').onclick=()=>act(async()=>{if(!$('#ePass').value)throw new Error('Isi kata sandi baru.');await saveMe(U.name,$('#ePass').value)});
+$('#logout2').onclick=logout;
+function showSplash(){const s=$('#splash');$('#spName').textContent=`Halo, ${U.name.split(' ')[0]}`;
+  $('#spSub').textContent={admin:'Menyiapkan panel PMI. Setiap tetes berarti.',hospital:'Menyiapkan panel rumah sakit. Setiap tetes berarti.',donor:'Terima kasih sudah siaga menolong. Setiap tetes berarti.'}[U.role];
+  s.classList.remove('hide','out');clearTimeout(s.t);s.t=setTimeout(hideSplash,matchMedia('(prefers-reduced-motion:reduce)').matches?900:2900)}
+function hideSplash(){const s=$('#splash');s.classList.add('out');setTimeout(()=>s.classList.add('hide'),500)}
+$('#splash').onclick=hideSplash;
+U?start():$('#auth').classList.remove('hide');
+</script>
+</body>
+</html>

@@ -197,6 +197,7 @@ body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
     <div id="reqBox" class="hide"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><label class="lbl" style="margin-top:0" for="qUrg">Tingkat kebutuhan</label>
       <select id="qUrg"><option value="0">Kritis</option><option value="1">Mendesak</option><option value="2" selected>Biasa</option></select>
       <button class="btn ghost" style="width:100%;margin-top:12px" id="qGo">Masukkan ke antrean</button></div>
+    
   </div>
 </section><section class="card hide" id="stockCard" style="margin-top:20px"><h2>Tambah stok darah</h2><p class="sub">Catat kantong darah yang baru masuk. Bisa dibatalkan lewat riwayat aktivitas.</p>
   <div class="stockgrid"><div><label class="lbl" for="sFrom">Lokasi</label><select id="sFrom"></select></div>
@@ -263,212 +264,113 @@ body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
 // ================= KONFIGURASI SUPABASE =================
 const SUPABASE_URL = 'https://fyahrgceiqfixraihxzu.supabase.co/rest/v1/';
 const SUPABASE_KEY = 'sb_publishable_iZ9umCviyz2yZC1SjhEhdA_6bBzGKg_';
-const USER_TABLE = 'users'; // Ubah jika nama tabel user awal Anda bukan 'users'
+const USER_TABLE = 'users';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ========================================================
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
-let U=JSON.parse(localStorage.getItem('u')||sessionStorage.getItem('u')||'null'),NET,reg=false,path=[];
-function saveAuth(user,remember){
-  const st=remember===undefined?(localStorage.getItem('u')?localStorage:sessionStorage):remember?localStorage:sessionStorage;
-  localStorage.clear();sessionStorage.clear();U=user;st.setItem('u',JSON.stringify(U));
-}
+let T=localStorage.getItem('t')||sessionStorage.getItem('t'),U=JSON.parse(localStorage.getItem('u')||sessionStorage.getItem('u')||'null'),NET,reg=false,path=[];
+function saveAuth(d,remember){const st=remember===undefined?(localStorage.getItem('t')?localStorage:sessionStorage):remember?localStorage:sessionStorage;localStorage.clear();sessionStorage.clear();T=d.token;U=d.user;st.setItem('t',T);st.setItem('u',JSON.stringify(U))}
 const URG=['Kritis','Mendesak','Biasa'],BL=['A','B','AB','O'];
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3800)};
-const act=async f=>{try{await f()}catch(e){toast(e.message||'Terjadi kesalahan.')}};
-function logout(){U=null;localStorage.clear();sessionStorage.clear();document.body.classList.add('guest');$('#auth').classList.remove('hide')}
 
-// Algoritma Dijkstra untuk pencarian jalur terpendek langsung di browser
-function findShortestRoute(nodes, edges, fromId, blood, units) {
-  const dist = {}, prev = {}, unvisited = new Set(nodes.map(n => n.id));
-  nodes.forEach(n => dist[n.id] = Infinity);
-  dist[fromId] = 0;
-
-  while (unvisited.size) {
-    let curr = null;
-    for (const id of unvisited) if (curr === null || dist[id] < dist[curr]) curr = id;
-    if (curr === null || dist[curr] === Infinity) break;
-    unvisited.delete(curr);
-
-    for (const e of edges) {
-      let neighbor = null;
-      if (e.a === curr) neighbor = e.b;
-      else if (e.b === curr) neighbor = e.a;
-      if (neighbor && unvisited.has(neighbor)) {
-        const alt = dist[curr] + Number(e.km);
-        if (alt < dist[neighbor]) { dist[neighbor] = alt; prev[neighbor] = curr; }
-      }
+function findShortestRoute(nodes,edges,fromId,blood,units){
+  const dist={},prev={},unvisited=new Set(nodes.map(n=>n.id));
+  nodes.forEach(n=>dist[n.id]=Infinity);dist[fromId]=0;
+  while(unvisited.size){
+    let curr=null;for(const id of unvisited)if(curr===null||dist[id]<dist[curr])curr=id;
+    if(curr===null||dist[curr]===Infinity)break;unvisited.delete(curr);
+    for(const e of edges){
+      const nb=e.a===curr?e.b:e.b===curr?e.a:null;
+      if(nb&&unvisited.has(nb)){const alt=dist[curr]+Number(e.km);if(alt<dist[nb]){dist[nb]=alt;prev[nb]=curr}}
     }
   }
-
-  let bestNode = null, bestDist = Infinity;
-  for (const n of nodes) {
-    if ((n.stock?.[blood] || 0) >= units && dist[n.id] < bestDist) {
-      bestDist = dist[n.id]; bestNode = n;
-    }
-  }
-  if (!bestNode) throw new Error(`Stok darah ${blood} (${units} kantong) tidak mencukupi di titik mana pun.`);
-  const routePath = [];
-  let step = bestNode.id;
-  while (step !== undefined) { routePath.unshift(step); step = prev[step]; }
-  return { source: bestNode.id, km: Math.round(bestDist * 10) / 10, path: routePath };
+  let best=null,bestDist=Infinity;
+  for(const n of nodes)if((n.stock?.[blood]||0)>=units&&dist[n.id]<bestDist){bestDist=dist[n.id];best=n}
+  if(!best)throw new Error(`Stok darah ${blood} (${units} kantong) tidak mencukupi di titik mana pun.`);
+  const routePath=[];let step=best.id;while(step!==undefined){routePath.unshift(step);step=prev[step]}
+  return{source:best.id,km:Math.round(bestDist*10)/10,path:routePath};
 }
-
-// Membangun pohon hierarki wilayah dari string region (misal: "Jawa Timur > Kota Surabaya")
-function buildRegionTree(nodes) {
-  const root = { name: 'Indonesia', total: 0, byBlood: {A:0,B:0,AB:0,O:0}, children: [], depth: 1 };
-  let maxDepth = 1;
-  for (const n of nodes) {
-    const parts = (n.region || 'Umum').split('>').map(s => s.trim());
-    maxDepth = Math.max(maxDepth, parts.length + 1);
-    let curr = root;
-    const nodeTotal = BL.reduce((s, b) => s + (n.stock?.[b] || 0), 0);
-    root.total += nodeTotal;
-    BL.forEach(b => root.byBlood[b] += (n.stock?.[b] || 0));
-
-    for (const part of parts) {
-      let child = curr.children.find(c => c.name === part);
-      if (!child) {
-        child = { name: part, total: 0, byBlood: {A:0,B:0,AB:0,O:0}, children: [] };
-        curr.children.push(child);
-      }
-      child.total += nodeTotal;
-      BL.forEach(b => child.byBlood[b] += (n.stock?.[b] || 0));
-      curr = child;
+function buildRegionTree(nodes){
+  const root={name:'Indonesia',total:0,byBlood:{A:0,B:0,AB:0,O:0},children:[],depth:1};let maxDepth=1;
+  for(const n of nodes){
+    const parts=(n.region||'Umum').split('>').map(s=>s.trim());maxDepth=Math.max(maxDepth,parts.length+1);
+    let curr=root;const nodeTotal=BL.reduce((s,b)=>s+(n.stock?.[b]||0),0);root.total+=nodeTotal;BL.forEach(b=>root.byBlood[b]+=(n.stock?.[b]||0));
+    for(const part of parts){
+      let child=curr.children.find(c=>c.name===part);
+      if(!child){child={name:part,total:0,byBlood:{A:0,B:0,AB:0,O:0},children:[]};curr.children.push(child)}
+      child.total+=nodeTotal;BL.forEach(b=>child.byBlood[b]+=(n.stock?.[b]||0));curr=child;
     }
   }
-  root.depth = maxDepth;
-  return root;
+  root.depth=maxDepth;return root;
 }
-
-// Koneksi API ke Supabase
-const api = async (p, o = {}) => {
-  const m = o.m || 'GET', b = o.b || {};
-
-  if (p === 'login') {
-    const { data, error } = await sb.from(USER_TABLE).select('*').eq('email', b.email).maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!data || (data.password && data.password !== b.password)) throw new Error('Email atau kata sandi salah.');
-    return { user: data };
+const api=async(p,o={})=>{
+  const m=o.m||'GET',b=o.b||{};
+  if(p==='login'){
+    const{data,error}=await sb.from(USER_TABLE).select('*').eq('email',b.email).maybeSingle();
+    if(error)throw new Error(error.message);
+    if(!data||(data.password&&data.password!==b.password))throw new Error('Email atau kata sandi salah.');
+    return{token:'sb-'+data.id,user:data};
   }
-  if (p === 'register') {
-    const { data: exist } = await sb.from(USER_TABLE).select('id').eq('email', b.email).maybeSingle();
-    if (exist) throw new Error('Email sudah terdaftar.');
-    const { data, error } = await sb.from(USER_TABLE).insert({ name: b.name, email: b.email, password: b.password, role: b.role }).select().single();
-    if (error) throw new Error(error.message);
-    return { user: data };
+  if(p==='register'){
+    const{data:exist}=await sb.from(USER_TABLE).select('id').eq('email',b.email).maybeSingle();
+    if(exist)throw new Error('Email sudah terdaftar.');
+    const{data,error}=await sb.from(USER_TABLE).insert({name:b.name,email:b.email,password:b.password,role:b.role}).select().single();
+    if(error)throw new Error(error.message);
+    return{token:'sb-'+data.id,user:data};
   }
-  if (p === 'network') {
-    const [nRes, eRes] = await Promise.all([sb.from('nodes').select('*').order('id'), sb.from('edges').select('*')]);
-    if (nRes.error) throw new Error(nRes.error.message);
-    return { nodes: nRes.data || [], edges: eRes.data || [] };
+  if(p==='network'){
+    const[nRes,eRes]=await Promise.all([sb.from('nodes').select('*').order('id'),sb.from('edges').select('*')]);
+    if(nRes.error)throw new Error(nRes.error.message);
+    return{nodes:nRes.data||[],edges:eRes.data||[]};
   }
-  if (p === 'queue') {
-    let q = sb.from('requests').select('*, nodes(name), users:user_id(name)').eq('status', 'pending').order('urgency', { ascending: true }).order('id', { ascending: true });
-    if (U.role === 'hospital') q = q.eq('user_id', U.id);
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
-    let list = (data || []).map(r => ({ ...r, node_name: r.nodes?.name || '-', user_name: r.users?.name || '-' }));
-    if (U.role === 'donor') {
-      const { data: myD } = await sb.from('donors').select('blood').eq('user_id', U.id).maybeSingle();
-      list = myD ? list.filter(r => r.blood === myD.blood) : [];
-    }
+  if(p==='queue'){
+    let q=sb.from('requests').select('*, nodes(name), users:user_id(name)').eq('status','pending').order('urgency',{ascending:true}).order('id',{ascending:true});
+    if(U.role==='hospital')q=q.eq('user_id',U.id);
+    const{data,error}=await q;if(error)throw new Error(error.message);
+    let list=(data||[]).map(r=>({...r,node_name:r.nodes?.name||'-',user_name:r.users?.name||'-'}));
+    if(U.role==='donor'){const{data:myD}=await sb.from('donors').select('blood').eq('user_id',U.id).maybeSingle();list=myD?list.filter(r=>r.blood===myD.blood):[]}
     return list;
   }
-  if (p === 'history') {
-    const { data } = await sb.from('history').select('*').order('id', { ascending: false }).limit(15);
-    return data || [];
+  if(p==='history'){const{data}=await sb.from('history').select('*').order('id',{ascending:false}).limit(15);return data||[]}
+  if(p==='donors'){
+    if(m==='GET'){const{data}=await sb.from('donors').select('*, nodes(name), users:user_id(name)').order('id',{ascending:false});return(data||[]).map(d=>({...d,node_name:d.nodes?.name||'-',name:d.users?.name||'Pendonor'}))}
+    if(m==='POST'){const{error}=await sb.from('donors').upsert({user_id:U.id,node_id:b.node_id,blood:b.blood},{onConflict:'user_id'});if(error)throw new Error(error.message);await sb.from('history').insert({label:`${U.name} mendaftar sebagai pendonor (${b.blood})`});return{ok:true}}
   }
-  if (p === 'donors') {
-    if (m === 'GET') {
-      const { data } = await sb.from('donors').select('*, nodes(name), users:user_id(name)').order('id', { ascending: false });
-      return (data || []).map(d => ({ ...d, node_name: d.nodes?.name || '-', name: d.users?.name || 'Pendonor' }));
+  if(p.startsWith('donors/')&&m==='DELETE'){const id=Number(p.split('/')[1]);await sb.from('donors').delete().eq('id',id);await sb.from('history').insert({label:`Data pendonor #${id} dihapus`});return{ok:true}}
+  if(p==='regions'){const{data}=await sb.from('nodes').select('*');return buildRegionTree(data||[])}
+  if(p==='me'){
+    if(m==='GET'){
+      const[uRes,dRes,reqAll,reqDone,histRes]=await Promise.all([sb.from(USER_TABLE).select('*').eq('id',U.id).single(),sb.from('donors').select('*, nodes(name)').eq('user_id',U.id).maybeSingle(),sb.from('requests').select('id',{count:'exact'}).eq('user_id',U.id),sb.from('requests').select('id',{count:'exact'}).eq('user_id',U.id).eq('status','fulfilled'),sb.from('history').select('id',{count:'exact'})]);
+      const d=dRes.data?{...dRes.data,node_name:dRes.data.nodes?.name||'-'}:null;
+      return{...uRes.data,donor:d,requests:reqAll.count||0,fulfilled:reqDone.count||0,history:histRes.count||0};
     }
-    if (m === 'POST') {
-      const { error } = await sb.from('donors').upsert({ user_id: U.id, node_id: b.node_id, blood: b.blood }, { onConflict: 'user_id' });
-      if (error) throw new Error(error.message);
-      await sb.from('history').insert({ label: `${U.name} mendaftar sebagai pendonor (${b.blood})` });
-      return { ok: true };
-    }
+    if(m==='PUT'){const upd={name:b.name};if(b.password)upd.password=b.password;const{data,error}=await sb.from(USER_TABLE).update(upd).eq('id',U.id).select().single();if(error)throw new Error(error.message);return{token:T,user:data}}
   }
-  if (p.startsWith('donors/') && m === 'DELETE') {
-    const id = Number(p.split('/')[1]);
-    await sb.from('donors').delete().eq('id', id);
-    await sb.from('history').insert({ label: `Data pendonor #${id} dihapus` });
-    return { ok: true };
+  if(p==='me/photo'&&m==='PUT'){await sb.from(USER_TABLE).update({photo:b.photo}).eq('id',U.id);return{ok:true}}
+  if(p.startsWith('route?')){const qs=new URLSearchParams(p.split('?')[1]);const net=await api('network');return findShortestRoute(net.nodes,net.edges,Number(qs.get('from')),qs.get('blood'),Number(qs.get('units')))}
+  if(p==='requests'&&m==='POST'){const{error}=await sb.from('requests').insert({user_id:U.id,node_id:b.node_id,blood:b.blood,units:b.units,urgency:b.urgency});if(error)throw new Error(error.message);await sb.from('history').insert({label:`Permintaan ${b.units} kantong ${b.blood} (${URG[b.urgency]}) diajukan`});return{ok:true}}
+  if(p==='stock'&&m==='POST'){const{data:node}=await sb.from('nodes').select('*').eq('id',b.node_id).single();const st={...node.stock,[b.blood]:(node.stock?.[b.blood]||0)+b.units};await sb.from('nodes').update({stock:st}).eq('id',b.node_id);await sb.from('history').insert({label:`Tambah ${b.units} kantong ${b.blood} di ${node.name}`});return{ok:true}}
+  if(p==='queue/process'&&m==='POST'){
+    const{data:qList}=await sb.from('requests').select('*, nodes(name)').eq('status','pending').order('urgency').order('id').limit(1);
+    if(!qList||!qList.length)throw new Error('Tidak ada antrean yang menunggu.');
+    const req=qList[0],net=await api('network'),route=findShortestRoute(net.nodes,net.edges,req.node_id,req.blood,req.units),srcNode=net.nodes.find(n=>n.id===route.source);
+    await sb.from('nodes').update({stock:{...srcNode.stock,[req.blood]:srcNode.stock[req.blood]-req.units}}).eq('id',srcNode.id);
+    await sb.from('requests').update({status:'fulfilled'}).eq('id',req.id);
+    await sb.from('history').insert({label:`Permintaan #${req.id} (${req.units} ${req.blood}) dikirim dari ${srcNode.name}`});
+    return{message:`Terkirim dari ${srcNode.name} (${route.km} km).`,path:route.path,donors:[]};
   }
-  if (p === 'regions') {
-    const { data } = await sb.from('nodes').select('*');
-    return buildRegionTree(data || []);
-  }
-  if (p === 'me') {
-    if (m === 'GET') {
-      const [uRes, dRes, reqAll, reqDone, histRes] = await Promise.all([
-        sb.from(USER_TABLE).select('*').eq('id', U.id).single(),
-        sb.from('donors').select('*, nodes(name)').eq('user_id', U.id).maybeSingle(),
-        sb.from('requests').select('id', { count: 'exact' }).eq('user_id', U.id),
-        sb.from('requests').select('id', { count: 'exact' }).eq('user_id', U.id).eq('status', 'fulfilled'),
-        sb.from('history').select('id', { count: 'exact' })
-      ]);
-      const d = dRes.data ? { ...dRes.data, node_name: dRes.data.nodes?.name || '-' } : null;
-      return { ...uRes.data, donor: d, requests: reqAll.count || 0, fulfilled: reqDone.count || 0, history: histRes.count || 0 };
-    }
-    if (m === 'PUT') {
-      const upd = { name: b.name };
-      if (b.password) upd.password = b.password;
-      const { data, error } = await sb.from(USER_TABLE).update(upd).eq('id', U.id).select().single();
-      if (error) throw new Error(error.message);
-      return { user: data };
-    }
-  }
-  if (p === 'me/photo' && m === 'PUT') {
-    await sb.from(USER_TABLE).update({ photo: b.photo }).eq('id', U.id);
-    return { ok: true };
-  }
-  if (p.startsWith('route?')) {
-    const qs = new URLSearchParams(p.split('?')[1]);
-    const net = await api('network');
-    return findShortestRoute(net.nodes, net.edges, Number(qs.get('from')), qs.get('blood'), Number(qs.get('units')));
-  }
-  if (p === 'requests' && m === 'POST') {
-    const { error } = await sb.from('requests').insert({ user_id: U.id, node_id: b.node_id, blood: b.blood, units: b.units, urgency: b.urgency });
-    if (error) throw new Error(error.message);
-    await sb.from('history').insert({ label: `Permintaan ${b.units} kantong ${b.blood} (${URG[b.urgency]}) diajukan` });
-    return { ok: true };
-  }
-  if (p === 'stock' && m === 'POST') {
-    const { data: node } = await sb.from('nodes').select('*').eq('id', b.node_id).single();
-    const st = { ...node.stock, [b.blood]: (node.stock?.[b.blood] || 0) + b.units };
-    await sb.from('nodes').update({ stock: st }).eq('id', b.node_id);
-    await sb.from('history').insert({ label: `Tambah ${b.units} kantong ${b.blood} di ${node.name}` });
-    return { ok: true };
-  }
-  if (p === 'queue/process' && m === 'POST') {
-    const { data: qList } = await sb.from('requests').select('*, nodes(name)').eq('status', 'pending').order('urgency').order('id').limit(1);
-    if (!qList || !qList.length) throw new Error('Tidak ada antrean yang menunggu.');
-    const req = qList[0];
-    const net = await api('network');
-    const route = findShortestRoute(net.nodes, net.edges, req.node_id, req.blood, req.units);
-    const srcNode = net.nodes.find(n => n.id === route.source);
-    const newStock = { ...srcNode.stock, [req.blood]: srcNode.stock[req.blood] - req.units };
-    await sb.from('nodes').update({ stock: newStock }).eq('id', srcNode.id);
-    await sb.from('requests').update({ status: 'fulfilled' }).eq('id', req.id);
-    await sb.from('history').insert({ label: `Permintaan #${req.id} (${req.units} ${req.blood}) dikirim dari ${srcNode.name}` });
-    return { message: `Terkirim dari ${srcNode.name} (${route.km} km).`, path: route.path, donors: [] };
-  }
-  if (p === 'undo' && m === 'POST') {
-    const { data: last } = await sb.from('history').select('*').order('id', { ascending: false }).limit(1);
-    if (!last || !last.length) throw new Error('Tidak ada aktivitas untuk dibatalkan.');
-    await sb.from('history').delete().eq('id', last[0].id);
-    return { message: `Riwayat "${last[0].label}" dihapus.` };
-  }
+  if(p==='undo'&&m==='POST'){const{data:last}=await sb.from('history').select('*').order('id',{ascending:false}).limit(1);if(!last||!last.length)throw new Error('Tidak ada aktivitas untuk dibatalkan.');await sb.from('history').delete().eq('id',last[0].id);return{message:`Riwayat "${last[0].label}" dihapus.`}}
 };
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3800)};
+const act=async f=>{try{await f()}catch(e){toast(e.message)}};
+function logout(){T=null;U=null;localStorage.clear();sessionStorage.clear();document.body.classList.add('guest');$('#auth').classList.remove('hide')}
 
 $('#authSwap').onclick=()=>{reg=!reg;$('#regOnly').classList.toggle('hide',!reg);$('#authTitle').textContent=reg?'Buat akun':'Masuk';$('#authBtn').textContent=reg?'Daftar':'Masuk';
   $('#authSwap').textContent=reg?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'};
 $('#authForm').onsubmit=e=>{e.preventDefault();act(async()=>{
   const d=await api(reg?'register':'login',{m:'POST',b:{name:$('#aName').value,email:$('#aEmail').value,password:$('#aPass').value,role:$('#aRole').value,remember:$('#aRem').checked}});
-  saveAuth(d.user,$('#aRem').checked);start();showSplash()})};
+  saveAuth(d,$('#aRem').checked);start();showSplash()})};
 $('#logout').onclick=logout;
 function chips(c,hid){$(c).innerHTML=BL.map(b=>`<button type="button" class="chip ${b==='O'?'on':''}" data-b="${b}">${b}</button>`).join('');$(c).onclick=e=>{const b=e.target.dataset?.b;if(!b)return;$(hid).value=b;$(c).querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.b===b))}}
 chips('#chips','#rBlood');chips('#sChips','#sBlood');chips('#dChips','#dBlood');
@@ -555,7 +457,7 @@ $('#emg').onclick=e=>{const em=e.target.dataset?.em;if(!em)return;act(async()=>{
   x.font='140px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(em,128,138);
   await savePhoto(c.toDataURL('image/jpeg',.9))})};
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const p=$('#'+o.dataset.open);p.classList.toggle('hide');o.classList.toggle('open',!p.classList.contains('hide'))}});
-async function saveMe(name,password){const d=await api('me',{m:'PUT',b:{name,password}});saveAuth(d.user);await start();view('profile');toast('Profil diperbarui.')}
+async function saveMe(name,password){const d=await api('me',{m:'PUT',b:{name,password}});saveAuth(d);await start();view('profile');toast('Profil diperbarui.')}
 $('#eSave').onclick=()=>act(()=>saveMe($('#eName').value,''));
 $('#pSave').onclick=()=>act(async()=>{if(!$('#ePass').value)throw new Error('Isi kata sandi baru.');await saveMe(U.name,$('#ePass').value)});
 $('#logout2').onclick=logout;
@@ -564,7 +466,7 @@ function showSplash(){const s=$('#splash');$('#spName').textContent=`Halo, ${U.n
   s.classList.remove('hide','out');clearTimeout(s.t);s.t=setTimeout(hideSplash,matchMedia('(prefers-reduced-motion:reduce)').matches?900:2900)}
 function hideSplash(){const s=$('#splash');s.classList.add('out');setTimeout(()=>s.classList.add('hide'),500)}
 $('#splash').onclick=hideSplash;
-U?start():$('#auth').classList.remove('hide');
+T&&U?start():$('#auth').classList.remove('hide');
 </script>
 </body>
 </html>

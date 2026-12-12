@@ -327,7 +327,7 @@ const api=async(p,o={})=>{
     return{nodes:nRes.data||[],edges:eRes.data||[]};
   }
   if(p==='queue'){
-    let q=sb.from('requests').select('*, nodes(name), users:user_id(name)').eq('status','pending').order('urgency',{ascending:true}).order('id',{ascending:true});
+    let q=sb.from('requests').select('*, nodes:node_id(name), users:user_id(name)')
     if(U.role==='hospital')q=q.eq('user_id',U.id);
     const{data,error}=await q;if(error)throw new Error(error.message);
     let list=(data||[]).map(r=>({...r,node_name:r.nodes?.name||'-',user_name:r.users?.name||'-'}));
@@ -354,7 +354,7 @@ const api=async(p,o={})=>{
   if(p==='requests'&&m==='POST'){const{error}=await sb.from('requests').insert({user_id:U.id,node_id:b.node_id,blood:b.blood,units:b.units,urgency:b.urgency});if(error)throw new Error(error.message);await sb.from('history').insert({label:`Permintaan ${b.units} kantong ${b.blood} (${URG[b.urgency]}) diajukan`});return{ok:true}}
   if(p==='stock'&&m==='POST'){const{data:node}=await sb.from('nodes').select('*').eq('id',b.node_id).single();const st={...node.stock,[b.blood]:(node.stock?.[b.blood]||0)+b.units};await sb.from('nodes').update({stock:st}).eq('id',b.node_id);await sb.from('history').insert({label:`Tambah ${b.units} kantong ${b.blood} di ${node.name}`});return{ok:true}}
   if(p==='queue/process'&&m==='POST'){
-    const{data:qList}=await sb.from('requests').select('*, nodes(name)').eq('status','pending').order('urgency').order('id').limit(1);
+    const{data:qList}=await sb.from('requests').select('*, nodes:node_id(name)')
     if(!qList||!qList.length)throw new Error('Tidak ada antrean yang menunggu.');
     const req=qList[0],net=await api('network'),route=findShortestRoute(net.nodes,net.edges,req.node_id,req.blood,req.units),srcNode=net.nodes.find(n=>n.id===route.source);
     await sb.from('nodes').update({stock:{...srcNode.stock,[req.blood]:srcNode.stock[req.blood]-req.units}}).eq('id',srcNode.id);

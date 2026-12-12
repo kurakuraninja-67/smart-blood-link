@@ -306,15 +306,18 @@ function buildRegionTree(nodes){
 const api=async(p,o={})=>{
   const m=o.m||'GET',b=o.b||{};
   if(p==='login'){
-    const{data,error}=await sb.from(USER_TABLE).select('*').eq('email',b.email).maybeSingle();
-    if(error)throw new Error(error.message);
-    if(!data||(data.password&&data.password!==b.password))throw new Error('Email atau kata sandi salah.');
-    return{token:'sb-'+data.id,user:data};
-  }
+  const{data,error}=await sb.from(USER_TABLE).select('*').eq('email',b.email).maybeSingle();
+  if(error)throw new Error(error.message);
+  if(!data)throw new Error('Email atau kata sandi salah.');
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b.password));
+  const sha=Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(data.hash && data.hash!==b.password && data.hash!==sha)throw new Error('Email atau kata sandi salah.');
+  return{token:'sb-'+data.id,user:data};
+}
   if(p==='register'){
     const{data:exist}=await sb.from(USER_TABLE).select('id').eq('email',b.email).maybeSingle();
     if(exist)throw new Error('Email sudah terdaftar.');
-    const{data,error}=await sb.from(USER_TABLE).insert({name:b.name,email:b.email,password:b.password,role:b.role}).select().single();
+    const{data,error}=await sb.from(USER_TABLE).insert({name:b.name,email:b.email,hash:b.password,role:b.role}).select().single();
     if(error)throw new Error(error.message);
     return{token:'sb-'+data.id,user:data};
   }
@@ -344,7 +347,7 @@ const api=async(p,o={})=>{
       const d=dRes.data?{...dRes.data,node_name:dRes.data.nodes?.name||'-'}:null;
       return{...uRes.data,donor:d,requests:reqAll.count||0,fulfilled:reqDone.count||0,history:histRes.count||0};
     }
-    if(m==='PUT'){const upd={name:b.name};if(b.password)upd.password=b.password;const{data,error}=await sb.from(USER_TABLE).update(upd).eq('id',U.id).select().single();if(error)throw new Error(error.message);return{token:T,user:data}}
+    if(m==='PUT'){const upd={name:b.name};if(b.password)upd.hash=b.password;const{data,error}=await sb.from(USER_TABLE).update(upd).eq('id',U.id).select().single();if(error)throw new Error(error.message);return{token:T,user:data}}
   }
   if(p==='me/photo'&&m==='PUT'){await sb.from(USER_TABLE).update({photo:b.photo}).eq('id',U.id);return{ok:true}}
   if(p.startsWith('route?')){const qs=new URLSearchParams(p.split('?')[1]);const net=await api('network');return findShortestRoute(net.nodes,net.edges,Number(qs.get('from')),qs.get('blood'),Number(qs.get('units')))}

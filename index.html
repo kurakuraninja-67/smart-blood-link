@@ -268,7 +268,7 @@ const USER_TABLE = 'users';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ========================================================
 
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 let T=localStorage.getItem('t')||sessionStorage.getItem('t'),U=JSON.parse(localStorage.getItem('u')||sessionStorage.getItem('u')||'null'),NET,reg=false,path=[];
 function saveAuth(d,remember){const st=remember===undefined?(localStorage.getItem('t')?localStorage:sessionStorage):remember?localStorage:sessionStorage;localStorage.clear();sessionStorage.clear();T=d.token;U=d.user;st.setItem('t',T);st.setItem('u',JSON.stringify(U))}
 const URG=['Kritis','Mendesak','Biasa'],BL=['A','B','AB','O'];

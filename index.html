@@ -268,7 +268,7 @@ const USER_TABLE = 'users';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ========================================================
 
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
 let T=localStorage.getItem('t')||sessionStorage.getItem('t'),U=JSON.parse(localStorage.getItem('u')||sessionStorage.getItem('u')||'null'),NET,reg=false,path=[];
 function saveAuth(d,remember){const st=remember===undefined?(localStorage.getItem('t')?localStorage:sessionStorage):remember?localStorage:sessionStorage;localStorage.clear();sessionStorage.clear();T=d.token;U=d.user;st.setItem('t',T);st.setItem('u',JSON.stringify(U))}
 const URG=['Kritis','Mendesak','Biasa'],BL=['A','B','AB','O'];
@@ -290,30 +290,40 @@ function findShortestRoute(nodes,edges,fromId,blood,units){
   const routePath=[];let step=best.id;while(step!==undefined){routePath.unshift(step);step=prev[step]}
   return{source:best.id,km:Math.round(bestDist*10)/10,path:routePath};
 }
-function buildRegionTree(nodes){
-  const root={name:'Indonesia',total:0,byBlood:{A:0,B:0,AB:0,O:0},children:[],depth:1};let maxDepth=1;
+
+function buildRegionTree(regions,nodes){
+  const map=Object.fromEntries(regions.map(r=>[r.id,{...r,total:0,byBlood:{A:0,B:0,AB:0,O:0},children:[]}]));
+  let root=null;
+  for(const r of Object.values(map)){
+    if(r.parent_id&&map[r.parent_id])map[r.parent_id].children.push(r);
+    else if(!root)root=r;
+  }
+  if(!root)root={name:'Indonesia',total:0,byBlood:{A:0,B:0,AB:0,O:0},children:Object.values(map)};
   for(const n of nodes){
-    const parts=(n.region||'Umum').split('>').map(s=>s.trim());maxDepth=Math.max(maxDepth,parts.length+1);
-    let curr=root;const nodeTotal=BL.reduce((s,b)=>s+(n.stock?.[b]||0),0);root.total+=nodeTotal;BL.forEach(b=>root.byBlood[b]+=(n.stock?.[b]||0));
-    for(const part of parts){
-      let child=curr.children.find(c=>c.name===part);
-      if(!child){child={name:part,total:0,byBlood:{A:0,B:0,AB:0,O:0},children:[]};curr.children.push(child)}
-      child.total+=nodeTotal;BL.forEach(b=>child.byBlood[b]+=(n.stock?.[b]||0));curr=child;
+    const tot=BL.reduce((s,b)=>s+(n.stock?.[b]||0),0);
+    let curr=map[n.region_id];
+    while(curr){
+      curr.total+=tot;
+      BL.forEach(b=>curr.byBlood[b]+=(n.stock?.[b]||0));
+      curr=curr.parent_id?map[curr.parent_id]:null;
     }
   }
-  root.depth=maxDepth;return root;
+  const getDepth=x=>x.children.length?1+Math.max(...x.children.map(getDepth)):1;
+  root.depth=getDepth(root);
+  return root;
 }
+
 const api=async(p,o={})=>{
   const m=o.m||'GET',b=o.b||{};
   if(p==='login'){
-  const{data,error}=await sb.from(USER_TABLE).select('*').eq('email',b.email).maybeSingle();
-  if(error)throw new Error(error.message);
-  if(!data)throw new Error('Email atau kata sandi salah.');
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b.password));
-  const sha=Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,'0')).join('');
-  if(data.hash && data.hash!==b.password && data.hash!==sha)throw new Error('Email atau kata sandi salah.');
-  return{token:'sb-'+data.id,user:data};
-}
+    const{data,error}=await sb.from(USER_TABLE).select('*').eq('email',b.email).maybeSingle();
+    if(error)throw new Error(error.message);
+    if(!data)throw new Error('Email atau kata sandi salah.');
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b.password));
+    const sha=Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(data.hash && data.hash!==b.password && data.hash!==sha)throw new Error('Email atau kata sandi salah.');
+    return{token:'sb-'+data.id,user:data};
+  }
   if(p==='register'){
     const{data:exist}=await sb.from(USER_TABLE).select('id').eq('email',b.email).maybeSingle();
     if(exist)throw new Error('Email sudah terdaftar.');
@@ -322,12 +332,17 @@ const api=async(p,o={})=>{
     return{token:'sb-'+data.id,user:data};
   }
   if(p==='network'){
-    const[nRes,eRes]=await Promise.all([sb.from('nodes').select('*').order('id'),sb.from('edges').select('*')]);
+    const[nRes,eRes,sRes]=await Promise.all([sb.from('nodes').select('*').order('id'),sb.from('edges').select('*'),sb.from('stock').select('*')]);
     if(nRes.error)throw new Error(nRes.error.message);
-    return{nodes:nRes.data||[],edges:eRes.data||[]};
+    const nodes=(nRes.data||[]).map(n=>{
+      const st={A:0,B:0,AB:0,O:0};
+      (sRes.data||[]).filter(s=>s.node_id===n.id).forEach(s=>st[s.blood]=(st[s.blood]||0)+Number(s.units));
+      return{...n,stock:st};
+    });
+    return{nodes,edges:eRes.data||[]};
   }
   if(p==='queue'){
-    let q=sb.from('requests').select('*, nodes:node_id(name), users:user_id(name)')
+    let q=sb.from('requests').select('*, nodes:node_id(name), users:user_id(name)').eq('status','pending').order('urgency',{ascending:true}).order('id',{ascending:true});
     if(U.role==='hospital')q=q.eq('user_id',U.id);
     const{data,error}=await q;if(error)throw new Error(error.message);
     let list=(data||[]).map(r=>({...r,node_name:r.nodes?.name||'-',user_name:r.users?.name||'-'}));
@@ -337,10 +352,18 @@ const api=async(p,o={})=>{
   if(p==='history'){const{data}=await sb.from('history').select('*').order('id',{ascending:false}).limit(15);return data||[]}
   if(p==='donors'){
     if(m==='GET'){const{data}=await sb.from('donors').select('*, nodes(name), users:user_id(name)').order('id',{ascending:false});return(data||[]).map(d=>({...d,node_name:d.nodes?.name||'-',name:d.users?.name||'Pendonor'}))}
-    if(m==='POST'){const{error}=await sb.from('donors').upsert({user_id:U.id,node_id:b.node_id,blood:b.blood},{onConflict:'user_id'});if(error)throw new Error(error.message);await sb.from('history').insert({label:`${U.name} mendaftar sebagai pendonor (${b.blood})`});return{ok:true}}
+    if(m==='POST'){
+      const{data:ex}=await sb.from('donors').select('id').eq('user_id',U.id).maybeSingle();
+      if(ex){const{error}=await sb.from('donors').update({node_id:b.node_id,blood:b.blood}).eq('id',ex.id);if(error)throw new Error(error.message)}
+      else{const{error}=await sb.from('donors').insert({user_id:U.id,node_id:b.node_id,blood:b.blood});if(error)throw new Error(error.message)}
+      await sb.from('history').insert({label:`${U.name} mendaftar sebagai pendonor (${b.blood})`});return{ok:true};
+    }
   }
   if(p.startsWith('donors/')&&m==='DELETE'){const id=Number(p.split('/')[1]);await sb.from('donors').delete().eq('id',id);await sb.from('history').insert({label:`Data pendonor #${id} dihapus`});return{ok:true}}
-  if(p==='regions'){const{data}=await sb.from('nodes').select('*');return buildRegionTree(data||[])}
+  if(p==='regions'){
+    const[rRes,net]=await Promise.all([sb.from('regions').select('*').order('id'),api('network')]);
+    return buildRegionTree(rRes.data||[],net.nodes);
+  }
   if(p==='me'){
     if(m==='GET'){
       const[uRes,dRes,reqAll,reqDone,histRes]=await Promise.all([sb.from(USER_TABLE).select('*').eq('id',U.id).single(),sb.from('donors').select('*, nodes(name)').eq('user_id',U.id).maybeSingle(),sb.from('requests').select('id',{count:'exact'}).eq('user_id',U.id),sb.from('requests').select('id',{count:'exact'}).eq('user_id',U.id).eq('status','fulfilled'),sb.from('history').select('id',{count:'exact'})]);
@@ -351,14 +374,19 @@ const api=async(p,o={})=>{
   }
   if(p==='me/photo'&&m==='PUT'){await sb.from(USER_TABLE).update({photo:b.photo}).eq('id',U.id);return{ok:true}}
   if(p.startsWith('route?')){const qs=new URLSearchParams(p.split('?')[1]);const net=await api('network');return findShortestRoute(net.nodes,net.edges,Number(qs.get('from')),qs.get('blood'),Number(qs.get('units')))}
-  if(p==='requests'&&m==='POST'){const{error}=await sb.from('requests').insert({user_id:U.id,node_id:b.node_id,blood:b.blood,units:b.units,urgency:b.urgency});if(error)throw new Error(error.message);await sb.from('history').insert({label:`Permintaan ${b.units} kantong ${b.blood} (${URG[b.urgency]}) diajukan`});return{ok:true}}
-  if(p==='stock'&&m==='POST'){const{data:node}=await sb.from('nodes').select('*').eq('id',b.node_id).single();const st={...node.stock,[b.blood]:(node.stock?.[b.blood]||0)+b.units};await sb.from('nodes').update({stock:st}).eq('id',b.node_id);await sb.from('history').insert({label:`Tambah ${b.units} kantong ${b.blood} di ${node.name}`});return{ok:true}}
+  if(p==='requests'&&m==='POST'){const{error}=await sb.from('requests').insert({user_id:U.id,node_id:b.node_id,blood:b.blood,units:b.units,urgency:b.urgency,status:'pending'});if(error)throw new Error(error.message);await sb.from('history').insert({label:`Permintaan ${b.units} kantong ${b.blood} (${URG[b.urgency]}) diajukan`});return{ok:true}}
+  if(p==='stock'&&m==='POST'){
+    const[{data:node},{data:cur}]=await Promise.all([sb.from('nodes').select('name').eq('id',b.node_id).single(),sb.from('stock').select('*').eq('node_id',b.node_id).eq('blood',b.blood).maybeSingle()]);
+    if(cur)await sb.from('stock').update({units:cur.units+b.units}).eq('node_id',b.node_id).eq('blood',b.blood);
+    else await sb.from('stock').insert({node_id:b.node_id,blood:b.blood,units:b.units});
+    await sb.from('history').insert({label:`Tambah ${b.units} kantong ${b.blood} di ${node.name}`});return{ok:true};
+  }
   if(p==='queue/process'&&m==='POST'){
     const{data:qList}=await sb.from('requests').select('*, nodes:node_id(name)').eq('status','pending').order('urgency').order('id').limit(1);
     if(!qList||!qList.length)throw new Error('Tidak ada antrean yang menunggu.');
     const req=qList[0],net=await api('network'),route=findShortestRoute(net.nodes,net.edges,req.node_id,req.blood,req.units),srcNode=net.nodes.find(n=>n.id===route.source);
-    await sb.from('nodes').update({stock:{...srcNode.stock,[req.blood]:srcNode.stock[req.blood]-req.units}}).eq('id',srcNode.id);
-    await sb.from('requests').update({status:'fulfilled'}).eq('id',req.id);
+    await sb.from('stock').update({units:srcNode.stock[req.blood]-req.units}).eq('node_id',srcNode.id).eq('blood',req.blood);
+    await sb.from('requests').update({status:'fulfilled',source_id:srcNode.id,km:route.km,path:JSON.stringify(route.path)}).eq('id',req.id);
     await sb.from('history').insert({label:`Permintaan #${req.id} (${req.units} ${req.blood}) dikirim dari ${srcNode.name}`});
     return{message:`Terkirim dari ${srcNode.name} (${route.km} km).`,path:route.path,donors:[]};
   }

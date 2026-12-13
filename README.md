@@ -45,9 +45,9 @@ Dalam kondisi darurat medis, kecepatan pemenuhan kebutuhan kantong darah sangat 
 ### C. Akun Uji Coba (Demo Accounts)
 | Peran (Role) | Email | Kata Sandi | Hak Akses Utama |
 | :--- | :--- | :--- | :--- |
-| **Admin PMI** | `admin@bloodlink.id` | `123456` | Proses antrean, tambah stok, hapus pendonor |
-| **Rumah Sakit** | `rs@bloodlink.id` | `123456` | Cari rute terdekat, ajukan permintaan darah |
-| **Pendonor** | `donor@bloodlink.id` | `123456` | Daftar pendonor siaga, lihat kebutuhan darah |
+| **Admin PMI** | `admin@bloodlink.id` | `admin123` | Proses antrean, tambah stok, hapus pendonor |
+| **Rumah Sakit** | `rs@bloodlink.id` | `rs123` | Cari rute terdekat, ajukan permintaan darah |
+| **Pendonor** | `donor@bloodlink.id` | `donor123` | Daftar pendonor siaga, lihat kebutuhan darah |
 
 ---
 

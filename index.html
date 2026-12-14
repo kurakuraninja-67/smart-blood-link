@@ -134,15 +134,15 @@ body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
 .bagsvg{width:min(340px,84vw);height:auto}
 .nurse{animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
 .arm-w{animation:wave 1.2s ease-in-out infinite;transform-origin:48px 168px}@keyframes wave{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-16deg)}}
-.eye{animation:blink 3.6s infinite;transform-origin:center;transform-box:fill-box}@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.ey{animation:blink 3.6s infinite;transform-origin:center;transform-box:fill-box}@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .plus{animation:fl2 2.4s ease-in-out infinite}.plus.p2{animation-delay:1.2s}@keyframes fl2{0%{transform:translateY(8px);opacity:0}50%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.nurse,.arm-w,.eye,.plus{animation:none}}
+@media(prefers-reduced-motion:reduce){.nurse,.arm-w,.ey,.plus{animation:none}}
 </style>
 </head>
 <body class="guest">
 <div id="auth">
   <div class="aside">
-    <div class="brand"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.500-4-8-7-13z" fill="#fff"/></svg>Smart Blood Link</div>
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.5-4-8-7-13z" fill="#fff"/></svg>Smart Blood Link</div>
     <div><h1>Setiap menit berarti untuk pasien.</h1><p>Temukan stok darah terdekat dan hubungi pendonor cadangan lewat satu jaringan.</p></div>
     <div class="feat"><span>Antrean berprioritas</span><span>Jalur terpendek</span><span>Pendonor siaga</span></div>
     <svg class="bg" viewBox="0 0 200 140" fill="none" stroke="#fff" stroke-width="1.2"><path d="M20 100L70 40L120 90L180 30M70 40L90 120L120 90M20 100L90 120"/><g fill="#fff"><circle cx="20" cy="100" r="5"/><circle cx="70" cy="40" r="5"/><circle cx="120" cy="90" r="5"/><circle cx="180" cy="30" r="5"/><circle cx="90" cy="120" r="5"/></g></svg>
@@ -152,7 +152,7 @@ body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
     <div id="regOnly" class="hide"><label class="lbl" for="aName">Nama</label><input id="aName" type="text"><label class="lbl" for="aRole">Daftar sebagai</label>
       <select id="aRole"><option value="donor">Pendonor</option><option value="hospital">Rumah sakit</option></select></div>
     <label class="lbl" for="aEmail">Email</label><input id="aEmail" type="email" required>
-    <label class="lbl" for="aPass">Kata sandi</label><div class="pw"><input id="aPass" type="password" required><button type="button" class="eye" aria-label="Tampilkan kata sandi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+    <label class="lbl" for="aPass">Kata sandi</label><div class="pw"><input id="aPass" type="password" required><button type="button" class="eye" aria-label="Tampilkan kata sandi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
     <label class="chk"><input type="checkbox" id="aRem" checked>Ingat saya di perangkat ini</label>
     <button class="btn" style="width:100%;margin-top:20px" id="authBtn">Masuk</button>
     <button type="button" class="btn ghost" style="width:100%;margin-top:10px" id="authSwap">Belum punya akun? Daftar</button>
@@ -161,19 +161,19 @@ body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
 
 <div class="app">
 <aside class="side">
-  <div class="brand"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.500-4-8-7-13z" fill="var(--red)"/></svg>Blood Link</div>
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.5-4-8-7-13z" fill="var(--red)"/></svg>Blood Link</div>
   <a class="cur" data-roles="admin hospital donor" data-v="home" href="#home">Ringkasan</a><a data-roles="admin hospital" data-v="peta" href="#peta">Peta dan pencarian</a><a data-roles="admin donor" data-v="donor" href="#donor">Pendonor</a><a data-roles="admin hospital donor" data-v="profile" href="#profil">Profil saya</a>
   <div class="me"><button class="who" id="meBtn" title="Buka profil"><span class="av" id="av"></span><span style="min-width:0"><b id="who"></b><small id="role"></small></span></button><button class="btn ghost sm" id="logout">Keluar</button></div>
 </aside>
 <main id="top">
 <div id="v-home" class="view"><section class="banner"><i></i>
-  <svg viewBox="0 0 24 24"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF8FA8"/><stop offset="1" stop-color="#E5456A"/></linearGradient></defs><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.500-4-8-7-13z" fill="url(#dg)"/><path d="M8.500 14.500a3.500 3.500 0 003 3.400" stroke="#fff" stroke-opacity=".6" stroke-width="1.200" fill="none" stroke-linecap="round"/></svg>
+  <svg viewBox="0 0 24 24"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF8FA8"/><stop offset="1" stop-color="#E5456A"/></linearGradient></defs><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.5-4-8-7-13z" fill="url(#dg)"/><path d="M8.5 14.5a3.5 3.5 0 003 3.4" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
   <span class="rolechip" id="rchip"></span><br><small id="date"></small><h1 id="hi">Halo</h1><p id="sentence"></p>
   </section><section class="stats">
-  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.500-4-8-7-13z"/></svg></span><div><div class="num" id="sStock">0</div><small id="sl1">Kantong tersedia</small></div></div>
+  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 7 5 10.5 5 15a7 7 0 0014 0c0-4.5-4-8-7-13z"/></svg></span><div><div class="num" id="sStock">0</div><small id="sl1">Kantong tersedia</small></div></div>
   <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><div class="num" id="sQueue">0</div><small id="sl2">Permintaan menunggu</small></div></div>
-  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-3.500 3-6 6-6s6 2.500 6 6M17 11v6M14 14h6"/></svg></span><div><div class="num" id="sDonor">0</div><small id="sl3">Pendonor siaga</small></div></div>
-  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></span><div><div class="num" id="sNode">0</div><small id="sl4">Titik PMI dan RS</small></div></div>
+  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M17 11v6M14 14h6"/></svg></span><div><div class="num" id="sDonor">0</div><small id="sl3">Pendonor siaga</small></div></div>
+  <div class="stat"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><div class="num" id="sNode">0</div><small id="sl4">Titik PMI dan RS</small></div></div>
 </section><section class="g2q"><div class="card" id="antrean"><h2 id="qTitle">Antrean permintaan</h2><p class="sub" id="qSub">Kritis dilayani lebih dulu, lalu urutan masuk.</p><div id="queue"></div>
     <button class="btn hide" id="proc" style="width:100%;margin-top:14px">Proses antrean teratas</button></div>
   <div class="card" id="histCard"><h2>Riwayat aktivitas</h2><p class="sub">Terbaru di atas. Batalkan satu per satu.</p><div id="hist"></div>
@@ -197,7 +197,6 @@ body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
     <div id="reqBox" class="hide"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><label class="lbl" style="margin-top:0" for="qUrg">Tingkat kebutuhan</label>
       <select id="qUrg"><option value="0">Kritis</option><option value="1">Mendesak</option><option value="2" selected>Biasa</option></select>
       <button class="btn ghost" style="width:100%;margin-top:12px" id="qGo">Masukkan ke antrean</button></div>
-    
   </div>
 </section><section class="card hide" id="stockCard" style="margin-top:20px"><h2>Tambah stok darah</h2><p class="sub">Catat kantong darah yang baru masuk. Bisa dibatalkan lewat riwayat aktivitas.</p>
   <div class="stockgrid"><div><label class="lbl" for="sFrom">Lokasi</label><select id="sFrom"></select></div>
@@ -210,14 +209,14 @@ body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
   <button class="btn" style="width:100%;margin-top:16px" id="dGo">Daftarkan saya</button></div><div class="card" id="donor"><h2>Pendonor siaga</h2><p class="sub">Daftar yang bisa bertambah dan berkurang.</p><div id="donors"></div></div>
 </section></div>
 <div id="v-profile" class="hide"><div class="pf">
-  <div class="pfav"><span class="av huge" id="pAv"></span><button class="pen" id="penBtn" aria-label="Ganti foto profil"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.250V21h3.750L17.810 9.940l-3.750-3.750L3 17.250zM20.710 7.040a1 1 0 000-1.410l-2.340-2.340a1 1 0 00-1.410 0l-1.830 1.830 3.750 3.750 1.830-1.830z"/></svg></button></div>
+  <div class="pfav"><span class="av huge" id="pAv"></span><button class="pen" id="penBtn" aria-label="Ganti foto profil"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div>
   <h1 id="pName"></h1><p id="pMail"></p><span class="tag" id="pRole"></span>
   <div class="pstats" id="pStats"></div><div class="note" id="pNote"></div>
-  <button class="opt" data-open="oName"><span class="oi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></span><span><b>Edit Profil</b><small>Perbarui informasi profil kamu</small></span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></i></button>
+  <button class="opt" data-open="oName"><span class="oi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></span><span><b>Edit Profil</b><small>Perbarui informasi profil kamu</small></span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></i></button>
   <div class="opanel hide" id="oName"><label class="lbl" for="eName">Nama</label><input id="eName" type="text"><label class="lbl" for="eMail">Email</label><input id="eMail" type="text" disabled>
     <button class="btn" style="width:100%;margin-top:16px" id="eSave">Simpan perubahan</button></div>
-  <button class="opt" data-open="oPass"><span class="oi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span><span><b>Ubah Kata Sandi</b><small>Perbarui kata sandi akun kamu</small></span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></i></button>
-  <div class="opanel hide" id="oPass"><label class="lbl" for="ePass">Kata sandi baru</label><div class="pw"><input id="ePass" type="password" placeholder="Minimal 6 karakter"><button type="button" class="eye" aria-label="Tampilkan kata sandi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+  <button class="opt" data-open="oPass"><span class="oi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span><span><b>Ubah Kata Sandi</b><small>Perbarui kata sandi akun kamu</small></span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></i></button>
+  <div class="opanel hide" id="oPass"><label class="lbl" for="ePass">Kata sandi baru</label><div class="pw"><input id="ePass" type="password" placeholder="Minimal 6 karakter"><button type="button" class="eye" aria-label="Tampilkan kata sandi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
     <button class="btn" style="width:100%;margin-top:16px" id="pSave">Simpan kata sandi</button></div>
   <button class="out" id="logout2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/></svg>Keluar</button>
 </div>
@@ -245,14 +244,14 @@ body.role-donor{--b1:#3F1A05;--b2:#A8480F;--b3:#E58A36;--bg1:#FFC27A}
     <g transform="translate(2,-6) scale(.97)"><g class="nurse">
       <path d="M26 240C26 180 50 152 80 152s54 28 54 88z" fill="#fff"/><path d="M63 152l17 30 17-30z" fill="var(--b3)"/>
       <path d="M62 154Q56 190 80 194Q104 190 98 154" stroke="#2B2B3A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="80" cy="194" r="5" fill="#9AA3B2"/>
-      <path d="M112 168L176 152" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="178" cy="151" r="8.500" fill="#F6C9A5"/>
-      <g class="arm-w"><path d="M48 168L20 138" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="16" cy="133" r="8.500" fill="#F6C9A5"/></g>
+      <path d="M112 168L176 152" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="178" cy="151" r="8.5" fill="#F6C9A5"/>
+      <g class="arm-w"><path d="M48 168L20 138" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="16" cy="133" r="8.5" fill="#F6C9A5"/></g>
       <rect x="72" y="136" width="16" height="18" rx="6" fill="#F6C9A5"/>
       <ellipse cx="80" cy="106" rx="31" ry="30" fill="#3B2A2F"/><circle cx="80" cy="116" r="28" fill="#F6C9A5"/>
       <path d="M49 102Q80 60 111 102L106 106Q80 92 54 106z" fill="#fff"/><path d="M77 84h6v14h-6zM73 88h14v6H73z" fill="#E5456A"/>
-      <circle class="eye" cx="70" cy="118" r="2.700" fill="#2B1A22"/><circle class="eye" cx="90" cy="118" r="2.700" fill="#2B1A22"/>
-      <path d="M71 127Q80 135 89 127" stroke="#B24A5A" stroke-width="2.500" fill="none" stroke-linecap="round"/>
-      <circle cx="62" cy="127" r="4.500" fill="#FF9DB0" opacity=".6"/><circle cx="98" cy="127" r="4.500" fill="#FF9DB0" opacity=".6"/>
+      <circle class="ey" cx="70" cy="118" r="2.7" fill="#2B1A22"/><circle class="ey" cx="90" cy="118" r="2.7" fill="#2B1A22"/>
+      <path d="M71 127Q80 135 89 127" stroke="#B24A5A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="62" cy="127" r="4.5" fill="#FF9DB0" opacity=".6"/><circle cx="98" cy="127" r="4.5" fill="#FF9DB0" opacity=".6"/>
     </g></g>
     <g fill="#fff" opacity=".9"><path class="plus p1" d="M150 40h4v10h-4zM147 43h10v4h-10z"/><path class="plus p2" d="M12 70h4v10h-4zM9 73h10v4H9z"/></g>
   </svg>
@@ -268,11 +267,79 @@ const USER_TABLE = 'users';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ========================================================
 
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 let T=localStorage.getItem('t')||sessionStorage.getItem('t'),U=JSON.parse(localStorage.getItem('u')||sessionStorage.getItem('u')||'null'),NET,reg=false,path=[];
 function saveAuth(d,remember){const st=remember===undefined?(localStorage.getItem('t')?localStorage:sessionStorage):remember?localStorage:sessionStorage;localStorage.clear();sessionStorage.clear();T=d.token;U=d.user;st.setItem('t',T);st.setItem('u',JSON.stringify(U))}
 const URG=['Kritis','Mendesak','Biasa'],BL=['A','B','AB','O'];
 
+// ======================================================================
+//  STRUKTUR DATA
+// ======================================================================
+
+// ---- STACK (LIFO): riwayat aktivitas & undo. push/pop/peek O(1) ----
+class Stack{
+  constructor(){this.items=[]}
+  push(x){this.items.push(x)}
+  pop(){return this.items.pop()}
+  peek(){return this.items[this.items.length-1]}
+  isEmpty(){return this.items.length===0}
+  size(){return this.items.length}
+  toArray(){return [...this.items].reverse()} // elemen teratas ada di depan
+}
+
+// ---- PRIORITY QUEUE: urgency kecil dulu, lalu FIFO (stabil) ----
+class PriorityQueue{
+  constructor(){this.items=[]}
+  enqueue(x){
+    let i=this.items.length;
+    while(i>0&&this.items[i-1].urgency>x.urgency)i--; // sisip setelah item dengan urgensi sama/lebih mendesak
+    this.items.splice(i,0,x);
+  }
+  dequeue(){return this.items.shift()}
+  peek(){return this.items[0]}
+  isEmpty(){return this.items.length===0}
+  size(){return this.items.length}
+  toArray(){return [...this.items]}
+}
+
+// ---- LINKED LIST (singly): daftar pendonor siaga ----
+class ListNode{constructor(data){this.data=data;this.next=null}}
+class LinkedList{
+  constructor(){this.head=null;this.tail=null;this.length=0}
+  insert(data){ // tambah di akhir, O(1) berkat tail
+    const n=new ListNode(data);
+    if(!this.head)this.head=this.tail=n;
+    else{this.tail.next=n;this.tail=n}
+    this.length++;
+  }
+  delete(id){ // hapus node berdasarkan id: sambungkan node sebelumnya ke sesudahnya
+    let c=this.head,p=null;
+    while(c){
+      if(c.data.id===id){
+        if(p)p.next=c.next;else this.head=c.next;
+        if(c===this.tail)this.tail=p;
+        this.length--;return true;
+      }
+      p=c;c=c.next;
+    }
+    return false;
+  }
+  search(fn){let c=this.head;while(c){if(fn(c.data))return c.data;c=c.next}return null}
+  searchAll(fn){const r=[];this.traverse(d=>{if(fn(d))r.push(d)});return r}
+  traverse(cb){let c=this.head;while(c){cb(c.data);c=c.next}}
+  toArray(){const r=[];this.traverse(d=>r.push(d));return r}
+}
+
+// Instans global (bisa diuji lewat Console: HIST, QUEUE, DONORS)
+let HIST=new Stack(),QUEUE=new PriorityQueue(),DONORS=new LinkedList();
+
+// Catat aktivitas: simpan ke database + PUSH ke Stack
+async function logH(label){
+  const{data}=await sb.from('history').insert({label}).select().single();
+  if(data)HIST.push(data);
+}
+
+// ---- GRAPH: Dijkstra pada node & edge berbobot km ----
 function findShortestRoute(nodes,edges,fromId,blood,units){
   const dist={},prev={},unvisited=new Set(nodes.map(n=>n.id));
   nodes.forEach(n=>dist[n.id]=Infinity);dist[fromId]=0;
@@ -291,6 +358,7 @@ function findShortestRoute(nodes,edges,fromId,blood,units){
   return{source:best.id,km:Math.round(bestDist*10)/10,path:routePath};
 }
 
+// ---- TREE: bangun pohon wilayah dari parent_id, jumlahkan stok ke atas ----
 function buildRegionTree(regions,nodes){
   const map=Object.fromEntries(regions.map(r=>[r.id,{...r,total:0,byBlood:{A:0,B:0,AB:0,O:0},children:[]}]));
   let root=null;
@@ -308,26 +376,31 @@ function buildRegionTree(regions,nodes){
       curr=curr.parent_id?map[curr.parent_id]:null;
     }
   }
+  // REKURSIF: tinggi pohon
   const getDepth=x=>x.children.length?1+Math.max(...x.children.map(getDepth)):1;
   root.depth=getDepth(root);
   return root;
 }
 
+const sha256=async s=>{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,'0')).join('')};
+
+// ======================================================================
+//  API (Supabase)
+// ======================================================================
 const api=async(p,o={})=>{
   const m=o.m||'GET',b=o.b||{};
   if(p==='login'){
     const{data,error}=await sb.from(USER_TABLE).select('*').eq('email',b.email).maybeSingle();
     if(error)throw new Error(error.message);
     if(!data)throw new Error('Email atau kata sandi salah.');
-    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b.password));
-    const sha=Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,'0')).join('');
-    if(data.hash && data.hash!==b.password && data.hash!==sha)throw new Error('Email atau kata sandi salah.');
+    const sha=await sha256(b.password);
+    if(data.hash&&data.hash!==b.password&&data.hash!==sha)throw new Error('Email atau kata sandi salah.');
     return{token:'sb-'+data.id,user:data};
   }
   if(p==='register'){
     const{data:exist}=await sb.from(USER_TABLE).select('id').eq('email',b.email).maybeSingle();
     if(exist)throw new Error('Email sudah terdaftar.');
-    const{data,error}=await sb.from(USER_TABLE).insert({name:b.name,email:b.email,hash:b.password,role:b.role}).select().single();
+    const{data,error}=await sb.from(USER_TABLE).insert({name:b.name,email:b.email,hash:await sha256(b.password),role:b.role}).select().single();
     if(error)throw new Error(error.message);
     return{token:'sb-'+data.id,user:data};
   }
@@ -341,25 +414,42 @@ const api=async(p,o={})=>{
     });
     return{nodes,edges:eRes.data||[]};
   }
-  if(p==='queue'){
-    let q=sb.from('requests').select('*, nodes:node_id(name), users:user_id(name)').eq('status','pending').order('urgency',{ascending:true}).order('id',{ascending:true});
+  if(p==='queue'){ // QUEUE: enqueue semua permintaan pending ke PriorityQueue
+    let q=sb.from('requests').select('*, nodes:node_id(name), users:user_id(name)').eq('status','pending').order('id',{ascending:true});
     if(U.role==='hospital')q=q.eq('user_id',U.id);
     const{data,error}=await q;if(error)throw new Error(error.message);
-    let list=(data||[]).map(r=>({...r,node_name:r.nodes?.name||'-',user_name:r.users?.name||'-'}));
+    QUEUE=new PriorityQueue();
+    (data||[]).forEach(r=>QUEUE.enqueue({...r,node_name:r.nodes?.name||'-',user_name:r.users?.name||'-'}));
+    let list=QUEUE.toArray();
     if(U.role==='donor'){const{data:myD}=await sb.from('donors').select('blood').eq('user_id',U.id).maybeSingle();list=myD?list.filter(r=>r.blood===myD.blood):[]}
     return list;
   }
-  if(p==='history'){const{data}=await sb.from('history').select('*').order('id',{ascending:false}).limit(15);return data||[]}
+  if(p==='history'){ // STACK: muat riwayat, yang terbaru di-push paling akhir
+    const{data}=await sb.from('history').select('*').order('id',{ascending:false}).limit(15);
+    HIST=new Stack();
+    (data||[]).reverse().forEach(x=>HIST.push(x));
+    return HIST.toArray();
+  }
   if(p==='donors'){
-    if(m==='GET'){const{data}=await sb.from('donors').select('*, nodes(name), users:user_id(name)').order('id',{ascending:false});return(data||[]).map(d=>({...d,node_name:d.nodes?.name||'-',name:d.users?.name||'Pendonor'}))}
+    if(m==='GET'){ // LINKED LIST: insert tiap pendonor sebagai node
+      const{data}=await sb.from('donors').select('*, nodes(name), users:user_id(name)').order('id',{ascending:true});
+      DONORS=new LinkedList();
+      (data||[]).forEach(d=>DONORS.insert({...d,node_name:d.nodes?.name||'-',name:d.users?.name||'Pendonor'}));
+      return DONORS.toArray().reverse();
+    }
     if(m==='POST'){
       const{data:ex}=await sb.from('donors').select('id').eq('user_id',U.id).maybeSingle();
       if(ex){const{error}=await sb.from('donors').update({node_id:b.node_id,blood:b.blood}).eq('id',ex.id);if(error)throw new Error(error.message)}
       else{const{error}=await sb.from('donors').insert({user_id:U.id,node_id:b.node_id,blood:b.blood});if(error)throw new Error(error.message)}
-      await sb.from('history').insert({label:`${U.name} mendaftar sebagai pendonor (${b.blood})`});return{ok:true};
+      await logH(`${U.name} mendaftar sebagai pendonor (${b.blood})`);return{ok:true};
     }
   }
-  if(p.startsWith('donors/')&&m==='DELETE'){const id=Number(p.split('/')[1]);await sb.from('donors').delete().eq('id',id);await sb.from('history').insert({label:`Data pendonor #${id} dihapus`});return{ok:true}}
+  if(p.startsWith('donors/')&&m==='DELETE'){
+    const id=Number(p.split('/')[1]);
+    DONORS.delete(id); // LINKED LIST: delete node
+    await sb.from('donors').delete().eq('id',id);
+    await logH(`Data pendonor #${id} dihapus`);return{ok:true};
+  }
   if(p==='regions'){
     const[rRes,net]=await Promise.all([sb.from('regions').select('*').order('id'),api('network')]);
     return buildRegionTree(rRes.data||[],net.nodes);
@@ -370,29 +460,42 @@ const api=async(p,o={})=>{
       const d=dRes.data?{...dRes.data,node_name:dRes.data.nodes?.name||'-'}:null;
       return{...uRes.data,donor:d,requests:reqAll.count||0,fulfilled:reqDone.count||0,history:histRes.count||0};
     }
-    if(m==='PUT'){const upd={name:b.name};if(b.password)upd.hash=b.password;const{data,error}=await sb.from(USER_TABLE).update(upd).eq('id',U.id).select().single();if(error)throw new Error(error.message);return{token:T,user:data}}
+    if(m==='PUT'){const upd={name:b.name};if(b.password)upd.hash=await sha256(b.password);const{data,error}=await sb.from(USER_TABLE).update(upd).eq('id',U.id).select().single();if(error)throw new Error(error.message);return{token:T,user:data}}
   }
   if(p==='me/photo'&&m==='PUT'){await sb.from(USER_TABLE).update({photo:b.photo}).eq('id',U.id);return{ok:true}}
   if(p.startsWith('route?')){const qs=new URLSearchParams(p.split('?')[1]);const net=await api('network');return findShortestRoute(net.nodes,net.edges,Number(qs.get('from')),qs.get('blood'),Number(qs.get('units')))}
-  if(p==='requests'&&m==='POST'){const{error}=await sb.from('requests').insert({user_id:U.id,node_id:b.node_id,blood:b.blood,units:b.units,urgency:b.urgency,status:'pending'});if(error)throw new Error(error.message);await sb.from('history').insert({label:`Permintaan ${b.units} kantong ${b.blood} (${URG[b.urgency]}) diajukan`});return{ok:true}}
+  if(p==='requests'&&m==='POST'){
+    const{error}=await sb.from('requests').insert({user_id:U.id,node_id:b.node_id,blood:b.blood,units:b.units,urgency:b.urgency,status:'pending'});
+    if(error)throw new Error(error.message);
+    await logH(`Permintaan ${b.units} kantong ${b.blood} (${URG[b.urgency]}) diajukan`);return{ok:true};
+  }
   if(p==='stock'&&m==='POST'){
     const[{data:node},{data:cur}]=await Promise.all([sb.from('nodes').select('name').eq('id',b.node_id).single(),sb.from('stock').select('*').eq('node_id',b.node_id).eq('blood',b.blood).maybeSingle()]);
     if(cur)await sb.from('stock').update({units:cur.units+b.units}).eq('node_id',b.node_id).eq('blood',b.blood);
     else await sb.from('stock').insert({node_id:b.node_id,blood:b.blood,units:b.units});
-    await sb.from('history').insert({label:`Tambah ${b.units} kantong ${b.blood} di ${node.name}`});return{ok:true};
+    await logH(`Tambah ${b.units} kantong ${b.blood} di ${node.name}`);return{ok:true};
   }
-  if(p==='queue/process'&&m==='POST'){
-    const{data:qList}=await sb.from('requests').select('*, nodes:node_id(name)').eq('status','pending').order('urgency').order('id').limit(1);
-    if(!qList||!qList.length)throw new Error('Tidak ada antrean yang menunggu.');
-    const req=qList[0],net=await api('network'),route=findShortestRoute(net.nodes,net.edges,req.node_id,req.blood,req.units),srcNode=net.nodes.find(n=>n.id===route.source);
+  if(p==='queue/process'&&m==='POST'){ // QUEUE: dequeue permintaan terdepan
+    const req=QUEUE.dequeue();
+    if(!req)throw new Error('Tidak ada antrean yang menunggu.');
+    const net=await api('network'),route=findShortestRoute(net.nodes,net.edges,req.node_id,req.blood,req.units),srcNode=net.nodes.find(n=>n.id===route.source);
     await sb.from('stock').update({units:srcNode.stock[req.blood]-req.units}).eq('node_id',srcNode.id).eq('blood',req.blood);
     await sb.from('requests').update({status:'fulfilled',source_id:srcNode.id,km:route.km,path:JSON.stringify(route.path)}).eq('id',req.id);
-    await sb.from('history').insert({label:`Permintaan #${req.id} (${req.units} ${req.blood}) dikirim dari ${srcNode.name}`});
-    return{message:`Terkirim dari ${srcNode.name} (${route.km} km).`,path:route.path,donors:[]};
+    await logH(`Permintaan #${req.id} (${req.units} ${req.blood}) dikirim dari ${srcNode.name}`);
+    const calon=DONORS.searchAll(d=>d.blood===req.blood).slice(0,3); // LINKED LIST: cari pendonor cocok
+    return{message:`Terkirim dari ${srcNode.name} (${route.km} km).`,path:route.path,donors:calon};
   }
-  if(p==='undo'&&m==='POST'){const{data:last}=await sb.from('history').select('*').order('id',{ascending:false}).limit(1);if(!last||!last.length)throw new Error('Tidak ada aktivitas untuk dibatalkan.');await sb.from('history').delete().eq('id',last[0].id);return{message:`Riwayat "${last[0].label}" dihapus.`}}
+  if(p==='undo'&&m==='POST'){ // STACK: pop aktivitas terakhir
+    const top=HIST.pop();
+    if(!top)throw new Error('Tidak ada aktivitas untuk dibatalkan.');
+    await sb.from('history').delete().eq('id',top.id);
+    return{message:`Riwayat "${top.label}" dibatalkan.`};
+  }
 };
 
+// ======================================================================
+//  UI
+// ======================================================================
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3800)};
 const act=async f=>{try{await f()}catch(e){toast(e.message)}};
 function logout(){T=null;U=null;localStorage.clear();sessionStorage.clear();document.body.classList.add('guest');$('#auth').classList.remove('hide')}
@@ -415,7 +518,7 @@ function drawNet(){
     <text x="${(n[e.a].x+n[e.b].x)/2}" y="${(n[e.a].y+n[e.b].y)/2-1}" font-size="2" fill="#9C8AA5" text-anchor="middle">${e.km}</text>`}).join('')+
   NET.nodes.map(x=>{const a=path.includes(x.id),c=x.type==='PMI'?'#FF4D73':'#F3EEF6';return `<g class="nd">${a?`<circle cx="${x.x}" cy="${x.y}" r="4.5" fill="${c}" opacity=".5" filter="url(#gl)"><animate attributeName="r" values="3;5.5;3" dur="1.6s" repeatCount="indefinite"/></circle>`:''}
     ${x.type==='PMI'?`<rect x="${x.x-2.3}" y="${x.y-2.3}" width="4.6" height="4.6" rx="1.2" fill="${c}"/>`:`<circle cx="${x.x}" cy="${x.y}" r="2.3" fill="${c}"/>`}<text x="${x.x}" y="${x.y+5.6}" text-anchor="middle">${esc(x.name)}</text></g>`}).join('')+
-  (d?`<path d="${d}" fill="none"/><path d="M0-2.2C-1.4-.4-2.3.6-2.3 1.7a2.3 2.3 0 004.6 0C2.3.6 1.400-.4 0-2.2z" fill="#FF4D73" stroke="#fff" stroke-width=".4"><animateMotion dur="2.6s" repeatCount="indefinite" path="${d}"/></path>`:'')}
+  (d?`<path d="${d}" fill="none"/><path d="M0-2.2C-1.4-.4-2.3.6-2.3 1.7a2.3 2.3 0 004.6 0C2.3.6 1.4-.4 0-2.2z" fill="#FF4D73" stroke="#fff" stroke-width=".4"><animateMotion dur="2.6s" repeatCount="indefinite" path="${d}"/></path>`:'')}
 
 const li=(t,s,r)=>`<div class="item"><div>${t}<small>${s}</small></div>${r}</div>`;
 async function refresh(){
@@ -432,6 +535,7 @@ async function refresh(){
   $('#hist').innerHTML=h.length?h.map(a=>li(esc(a.label),'','')).join(''):'<p class="empty">Belum ada aktivitas.</p>';
   $('#undo').disabled=!h.length;
   $('#donors').innerHTML=d.length?d.map(x=>li(esc(x.name),esc(x.node_name),`<span><span class="tag">${x.blood}</span> ${U.role==='admin'||x.user_id===U.id?`<button class="btn ghost sm" data-del="${x.id}">Hapus</button>`:''}</span>`)).join(''):'<p class="empty">Belum ada pendonor terdaftar.</p>';
+  // REKURSIF: render pohon wilayah, memanggil dirinya untuk setiap anak
   const rec=(n,d=0)=>`<li><div class="trow d${d}"><span class="rg">${esc(n.name)}</span><span class="rbar"><i style="width:${Math.max(3,Math.round(n.total/Math.max(1,t.total)*100))}%"></i></span><span class="rbl">${BL.map(b=>`<span class="${(n.byBlood[b]||0)<=3?'lo':''}">${b} <b>${n.byBlood[b]||0}</b></span>`).join('')}</span><b class="tt">${n.total}</b></div>${n.children.length?'<ul>'+n.children.map(c=>rec(c,d+1)).join('')+'</ul>':''}</li>`;
   $('#tree').innerHTML='<ul>'+rec(t)+'</ul>';$('#tSub').textContent=`Pohon ${t.depth} tingkat. Garis kuning pada golongan berarti menipis.`;
 }
@@ -444,7 +548,7 @@ $('#qGo').onclick=()=>act(async()=>{await api('requests',{m:'POST',b:{blood:$('#
 $('#sGo').onclick=()=>act(async()=>{await api('stock',{m:'POST',b:{node_id:+$('#sFrom').value,blood:$('#sBlood').value,units:+$('#sUnits').value}});toast('Stok berhasil ditambahkan.');refresh()});
 $('#dGo').onclick=()=>act(async()=>{await api('donors',{m:'POST',b:{blood:$('#dBlood').value,node_id:+$('#dFrom').value}});toast('Anda terdaftar sebagai pendonor.');refresh()});
 $('#proc').onclick=()=>act(async()=>{const r=await api('queue/process',{m:'POST'});if(r.path){path=r.path}
-  toast(r.message+(r.donors?.length?' Pendonor: '+r.donors.map(d=>d.name).join(', '):''));refresh()});
+  toast(r.message+(r.donors?.length?' Pendonor cocok: '+r.donors.map(d=>d.name).join(', '):''));refresh()});
 $('#undo').onclick=()=>act(async()=>{const r=await api('undo',{m:'POST'});path=[];toast(r.message);refresh()});
 
 async function start(){
@@ -471,7 +575,7 @@ async function loadProfile(){await act(async()=>{
   paintAv(m.photo,m.name);$('#pRole').textContent=r;$('#pName').textContent=m.name;$('#pMail').textContent=m.email;
   $('#eName').value=m.name;$('#eMail').value=m.email;$('#ePass').value='';
   $('#pStats').innerHTML=[[m.requests,'Permintaan diajukan'],[m.fulfilled,'Terpenuhi'],[m.history,'Aktivitas di riwayat']].map(([n,t])=>`<div class="ps"><b>${n}</b><small>${t}</small></div>`).join('');
-  $('#pNote').innerHTML=m.role==='donor'?(m.donor?`Terdaftar sebagai pendonor golongan <b>${esc(m.donor.blood)}</b> di <b>${esc(m.donor.node_name)}</b>.`:'Anda belum terdaftar sebagai pendonor. Daftar lewat panel pencarian di Ringkasan.')
+  $('#pNote').innerHTML=m.role==='donor'?(m.donor?`Terdaftar sebagai pendonor golongan <b>${esc(m.donor.blood)}</b> di <b>${esc(m.donor.node_name)}</b>.`:'Anda belum terdaftar sebagai pendonor. Daftar lewat halaman Pendonor.')
     :m.role==='admin'?'Anda dapat memproses antrean permintaan dan menghapus pendonor.':'Anda dapat mengajukan permintaan darah dari rumah sakit.'})}
 const EM=['🐰','🦊','🐼','🐱','🦁','🐨','🐸','🦉'],BG=['#FFE3A8','#FFD0C2','#D7F0E8','#E4DAF7'];
 $('#emg').innerHTML=EM.map(e=>`<button class="em" data-em="${e}" aria-label="Avatar ${e}">${e}</button>`).join('');
@@ -490,7 +594,7 @@ $('#emg').onclick=e=>{const em=e.target.dataset?.em;if(!em)return;act(async()=>{
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const p=$('#'+o.dataset.open);p.classList.toggle('hide');o.classList.toggle('open',!p.classList.contains('hide'))}});
 async function saveMe(name,password){const d=await api('me',{m:'PUT',b:{name,password}});saveAuth(d);await start();view('profile');toast('Profil diperbarui.')}
 $('#eSave').onclick=()=>act(()=>saveMe($('#eName').value,''));
-$('#pSave').onclick=()=>act(async()=>{if(!$('#ePass').value)throw new Error('Isi kata sandi baru.');await saveMe(U.name,$('#ePass').value)});
+$('#pSave').onclick=()=>act(async()=>{const v=$('#ePass').value;if(!v)throw new Error('Isi kata sandi baru.');if(v.length<6)throw new Error('Kata sandi minimal 6 karakter.');await saveMe(U.name,v)});
 $('#logout2').onclick=logout;
 function showSplash(){const s=$('#splash');$('#spName').textContent=`Halo, ${U.name.split(' ')[0]}`;
   $('#spSub').textContent={admin:'Menyiapkan panel PMI. Setiap tetes berarti.',hospital:'Menyiapkan panel rumah sakit. Setiap tetes berarti.',donor:'Terima kasih sudah siaga menolong. Setiap tetes berarti.'}[U.role];
